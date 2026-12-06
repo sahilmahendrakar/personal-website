@@ -6,7 +6,6 @@ export function mountEssayFigures(root = document) {
   const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs, parent, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; };
   const h = (tag, attrs, parent, text) => { const n = document.createElement(tag); for (const k in attrs) if (attrs[k] != null) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; if (parent) parent.appendChild(n); return n; };
-  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = p => p * p * (3 - 2 * p);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -20,7 +19,7 @@ export function mountEssayFigures(root = document) {
     fig.textContent = '';
     const stage = h('div', { class: 'ef-stage' }, fig);
     const head = h('div', { class: 'ef-head' }, stage), hl = h('div', {}, head);
-    h('p', { class: 'ef-plate' }, hl, o.plate);
+    const plateEl = h('p', { class: 'ef-plate' }, hl, o.plate);
     const title = h('p', { class: 'ef-title' }, hl, o.title);
     let seg = null;
     if (o.tabs) {
@@ -37,7 +36,8 @@ export function mountEssayFigures(root = document) {
     
     const tip = h('div', { class: 'ef-tip', role: 'status', 'aria-live': 'polite' }, stage);
     const cap = h('figcaption', {}, fig);
-    (o.caption || []).forEach(c => { if (typeof c === 'string') cap.appendChild(document.createTextNode(c)); else h('a', { href: c.href, target: '_blank', rel: 'noopener' }, cap, c.t); });
+    const setCaption = parts => { cap.textContent = ''; (parts || []).forEach(c => { if (typeof c === 'string') cap.appendChild(document.createTextNode(c)); else h('a', { href: c.href, target: '_blank', rel: 'noopener' }, cap, c.t); }); };
+    setCaption(o.caption);
     const setLegend = items => { if (!legend) return; legend.textContent = ''; items.forEach(it => { const li = h('li', it.k ? { 'data-k': it.k } : {}, legend); const i = h('i', { class: it.mark || '' }, li); i.style.color = it.color; li.appendChild(document.createTextNode(it.name)); if (it.k && o.onHot) { li.addEventListener('pointerenter', () => o.onHot(it.k)); li.addEventListener('pointerleave', () => o.onHot(null)); } }); };
     if (o.legend) setLegend(o.legend);
     // lines: [{ b }, { k }, { t }, { m }] become bold, strong, plain and small rows. Text only, never markup.
@@ -53,7 +53,7 @@ export function mountEssayFigures(root = document) {
       tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; tip.classList.add('on');
     };
     const hide = () => tip.classList.remove('on');
-    return { stage, plot, title, setLegend, show, hide, setTitle: t => { title.textContent = t; } };
+    return { stage, plot, title, setLegend, setCaption, show, hide, setTitle: t => { title.textContent = t; }, setPlate: t => { plateEl.textContent = t; } };
   }
   // Draw at the plot's real width, and again whenever that width changes.
   function responsive(plot, draw) {
@@ -67,13 +67,6 @@ export function mountEssayFigures(root = document) {
   }
   // Hover, focus and touch on a mark: light up everything with the same key, and show its tooltip.
   function hot(svg, key) { svg.classList.toggle('has-hot', key != null); svg.querySelectorAll('[data-k]').forEach(n => n.classList.toggle('is-hot', key != null && (n.getAttribute('data-k') === key || n.getAttribute('data-g') === key))); }
-  function interactive(node, F, svg, key, lines) {
-    const at = e => { hot(svg, key); F.show(lines(), e.clientX, e.clientY); };
-    node.addEventListener('pointerenter', at); node.addEventListener('pointermove', at);
-    node.addEventListener('pointerleave', () => { hot(svg, null); F.hide(); });
-    node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); hot(svg, key); F.show(lines(), r.left + r.width / 2, r.top, r.bottom); });
-    node.addEventListener('blur', () => { hot(svg, null); F.hide(); });
-  }
   // One tab stop per plot: the arrow keys move between its marks.
   function rove(svg) {
     const ms = [...svg.querySelectorAll('g[tabindex]')];
@@ -82,91 +75,120 @@ export function mountEssayFigures(root = document) {
       m.addEventListener('keydown', e => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = ms[(i + d + ms.length) % ms.length]; ms.forEach(x => x.setAttribute('tabindex', x === n ? 0 : -1)); n.focus(); e.preventDefault(); });
     });
   }
-  // Keep labels at least `gap` apart, moving each as little as possible.
-  function spread(ys, gap) {
-    const o = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
-    for (let pass = 0; pass < 8; pass++) for (let i = 1; i < o.length; i++) { const d = o[i].y - o[i - 1].y; if (d < gap) { const m = (gap - d) / 2; o[i - 1].y -= m; o[i].y += m; } }
-    const out = []; o.forEach(p => { out[p.i] = p.y; }); return out;
-  }
 
-  /* ---------- Figure 1: the two largest labs' share of enterprise API spending ---------- */
+  /* ---------- Figure 1: who enterprises pay for models, with tabs for history, post-training and model tier ---------- */
   function shareFigure(fig) {
-    const S = [
-      { k: 'anthropic', name: 'Anthropic', a: 40, b: 55, c: 'var(--ef-b)' }, { k: 'openai', name: 'OpenAI', a: 27, b: 31, c: 'var(--ef-b)' },
-      { k: 'google', name: 'Google', a: 21, b: 9, c: 'var(--ef-n)' }, { k: 'others', name: 'All others', a: 12, b: 5, c: 'var(--ef-n)' },
+    const M24 = 'https://menlovc.com/2024-the-state-of-generative-ai-in-the-enterprise/', M25 = 'https://menlovc.com/perspective/2025-the-state-of-generative-AI-in-the-enterprise/', M26 = 'https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/';
+    // Menlo's estimates of each lab's share of enterprise LLM API spending; 2023 and 2024 come from its 2024 and 2025 reports
+    const YEARS = [{ y: 2023, an: 12, oa: 50 }, { y: 2024, an: 24, oa: 34 }, { y: 2025, an: 40, oa: 27 }, { y: 2026, an: 55, oa: 31 }];
+    const BUILDERS = [{ y: '2025', v: 6 }, { y: '2026', v: 10 }];
+    // Q3 2025 to Q3 2026; null where Menlo reports nothing
+    const TIERS = [
+      { cap: 'Share of spending', rows: [{ name: 'Frontier', a: 35, b: 63 }, { name: 'Smaller closed', a: null, b: null }, { name: 'Open', a: 6, b: 4 }] },
+      { cap: 'Share of tokens', rows: [{ name: 'Frontier', a: 18, b: 42 }, { name: 'Smaller closed', a: 29, b: 13 }, { name: 'Open', a: 11, b: 19 }] },
     ];
+    const VIEWS = [
+      { plate: 'Share of enterprise LLM API spending', title: 'Two labs went from 67% to 86% of enterprise API spending.', legend: [],
+        caption: ['Menlo Ventures’ yearly estimates. Sources: ', { t: '2024', href: M24 }, ', ', { t: '2025', href: M25 }, ' and ', { t: '2026', href: M26 }, ' reports.'] },
+      { plate: 'AI builders who post-train their own models', title: 'Only 10% of AI builders post-train their own models, up from 6% a year ago.', legend: [],
+        caption: ['Each full bar is all AI builders. Menlo reports this for 2025 and 2026 only. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
+      { plate: 'Enterprise AI by model tier', title: 'Frontier models went from 35% to 63% of enterprise AI spending in a year.',
+        legend: [{ name: 'Q3 2025', color: 'var(--ef-n)', mark: 'sq' }, { name: 'Q3 2026', color: 'var(--ef-a)', mark: 'sq' }],
+        caption: ['Menlo does not report smaller closed models’ share of spending. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
+    ];
+    let view = 0, redraw = () => {};
     const F = frame(fig, {
-      plate: 'Share of enterprise LLM API spending',
-      title: 'Two labs went from 67% to 86% of enterprise API spending.',
-      caption: ['Source: ', { t: 'Menlo Ventures', href: 'https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/' }, '.'],
+      plate: VIEWS[0].plate, title: VIEWS[0].title, caption: VIEWS[0].caption, legend: [],
+      tabs: ['By lab', 'Post-training', 'By model tier'], tabsLabel: 'What to show',
+      onTab: i => { view = i; const V = VIEWS[i]; F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption); F.setLegend(V.legend); F.hide(); redraw(); },
     });
-    responsive(F.plot, W => {
-      F.plot.textContent = '';
-      const narrow = W < 560, H = 232, top = 10, bot = 30, xL = narrow ? 46 : W * 0.26, xR = narrow ? W - 112 : W * 0.66, y = v => top + (H - top - bot) * (1 - v / 60);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': S.map(s => `${s.name} ${s.a}% in 2025, ${s.b}% in 2026`).join('; ') }, F.plot);
-      [[xL, '2025'], [xR, '2026']].forEach(([x, t]) => { el('line', { x1: x, x2: x, y1: y(60), y2: y(0), class: 'axis' }, svg); el('text', { x, y: H - 8, class: 'tick', 'text-anchor': 'middle' }, svg, t); });
-      const ya = spread(S.map(s => y(s.a)), 16), yb = spread(S.map(s => y(s.b)), 17);
-      S.forEach((s, i) => {
-        const g = el('g', { 'data-k': s.k, tabindex: 0, role: 'img', 'aria-label': `${s.name}: ${s.a}% to ${s.b}%` }, svg);
-        el('line', { x1: xL, y1: y(s.a), x2: xR, y2: y(s.b), stroke: s.c, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, g);
-        [[xL, s.a], [xR, s.b]].forEach(([x, v]) => el('circle', { cx: x, cy: y(v), r: 5, fill: s.c, stroke: 'var(--ef-paper)', 'stroke-width': 2 }, g));
-        el('text', { x: xL - 12, y: ya[i] + 4.5, 'text-anchor': 'end', 'font-size': 13.5, class: 'mono' }, g, `${s.a}%`);
-        const t = el('text', { x: xR + 12, y: yb[i] + 4.5, 'font-size': 14 }, g);
-        el('tspan', { class: 'mono ink', 'font-weight': 500, 'font-size': 13.5 }, t, `${s.b}%`); el('tspan', { dx: 8 }, t, s.name);
-        el('line', { x1: xL, y1: y(s.a), x2: xR, y2: y(s.b), stroke: 'transparent', 'stroke-width': 22 }, g);
-        const on = () => hot(svg, s.k), off = () => hot(svg, null);
-        g.addEventListener('pointerenter', on); g.addEventListener('pointerleave', off); g.addEventListener('focus', on); g.addEventListener('blur', off);
+    const tipOn = (node, lines) => {
+      const at = e => F.show(lines, e.clientX, e.clientY);
+      node.addEventListener('pointerenter', at); node.addEventListener('pointermove', at); node.addEventListener('pointerdown', at); node.addEventListener('pointerleave', F.hide);
+      node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); F.show(lines, r.left + r.width / 2, r.top, r.bottom); }); node.addEventListener('blur', F.hide);
+    };
+    // grow bars in once the figure is on screen, and at once after that
+    let seen = reduce || !('IntersectionObserver' in window);
+    const grow = box => { if (seen) { requestAnimationFrame(() => box.classList.add('in')); return; } const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen = true; box.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 }); io.observe(fig); cleanups.push(() => io.disconnect()); };
+
+    function byLab(W) {
+      const narrow = W < 560, H = 236, top = 26, bot = 30, right = narrow ? 92 : 120, n = YEARS.length;
+      const slot = (W - right) / n, bw = Math.min(narrow ? 44 : 64, slot * 0.56), Y = v => top + (H - top - bot) * (1 - v / 90), base = Y(0);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Anthropic and OpenAI share of enterprise LLM API spending: ' + YEARS.map(d => `${d.y} ${d.an + d.oa}% (Anthropic ${d.an}%, OpenAI ${d.oa}%)`).join(', ') }, F.plot);
+      el('line', { x1: 0, x2: W - right + 8, y1: base, y2: base, class: 'axis' }, svg);
+      YEARS.forEach((d, i) => {
+        const x = slot * i + (slot - bw) / 2, yA = Y(d.an), yT = Y(d.an + d.oa), last = i === n - 1;
+        const g = el('g', { tabindex: 0, role: 'img', 'aria-label': `${d.y}: ${d.an + d.oa}%, Anthropic ${d.an}%, OpenAI ${d.oa}%` }, svg);
+        el('rect', { x, y: yA, width: bw, height: base - yA, fill: 'var(--ef-b)' }, g);
+        el('path', { d: `M${x},${yA - 2}V${yT + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${yA - 2}Z`, fill: 'var(--ef-b)', opacity: 0.45 }, g);
+        el('text', { x: x + bw / 2, y: yT - 9, 'text-anchor': 'middle', 'font-size': 14, class: 'mono ink', 'font-weight': 600 }, g, `${d.an + d.oa}%`);
+        el('text', { x: x + bw / 2, y: base + 19, 'text-anchor': 'middle', class: 'tick' }, g, String(d.y));
+        if (last) {
+          const lx = x + bw + 10;
+          [[(yA + base) / 2, d.an, 'Anthropic'], [(yT + yA) / 2, d.oa, 'OpenAI']].forEach(([y, v, name]) => { const t = el('text', { x: lx, y: y + 4.5, 'font-size': 13 }, g); el('tspan', { class: 'mono ink', 'font-weight': 500 }, t, `${v}%`); el('tspan', { dx: 6 }, t, name); });
+        }
+        el('rect', { x: x - 8, y: top - 20, width: bw + 16, height: base - top + 40, class: 'hit' }, g);
+        tipOn(g, [{ b: `${d.an + d.oa}% in ${d.y}` }, { t: `Anthropic ${d.an}%` }, { t: `OpenAI ${d.oa}%` }]);
       });
       rove(svg);
-    });
+    }
+    function builders() {
+      const rows = h('div', { class: 'ef-rows', role: 'list' }, F.plot);
+      BUILDERS.forEach(d => {
+        const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${d.y}: ${d.v}% of AI builders post-train their own models` }, rows);
+        h('span', { class: 'who' }, b, d.y);
+        const track = h('span', { class: 'ef-track' }, b); track.style.setProperty('--w', d.v + '%'); h('i', {}, track); h('em', {}, track, `${d.v}%`);
+        tipOn(b, [{ b: `${d.v}% of AI builders` }, { t: `post-train their own models (${d.y})` }]);
+      });
+      grow(rows);
+    }
+    function byTier() {
+      const box = h('div', { class: 'ef-tiers' }, F.plot);
+      TIERS.forEach(p => {
+        const col = h('div', { class: 'ef-tier' }, box);
+        h('p', { class: 'ef-tier-cap' }, col, p.cap);
+        p.rows.forEach(r => {
+          const row = h('div', { class: 'ef-tier-row', tabindex: 0, 'aria-label': r.a == null ? `${r.name}: not reported` : `${r.name}: ${r.a}% in Q3 2025, ${r.b}% in Q3 2026` }, col);
+          h('span', { class: 'who' }, row, r.name);
+          const bars = h('span', { class: 'ef-pair' }, row);
+          if (r.a == null) { h('span', { class: 'ef-na' }, bars, 'not reported'); return; }
+          [[r.a, 'old'], [r.b, 'new']].forEach(([v, c]) => { const s = h('span', { class: 'ef-thin ' + c }, bars); s.style.setProperty('--w', v + '%'); h('i', {}, s); h('em', {}, s, `${v}%`); });
+          tipOn(row, [{ b: `${r.name}: ${r.a}% → ${r.b}%` }, { t: `${p.cap.toLowerCase()}, Q3 2025 to Q3 2026` }]);
+        });
+      });
+      grow(box);
+    }
+    redraw = responsive(F.plot, W => { F.plot.textContent = ''; if (view === 0) byLab(W); else if (view === 1) builders(); else byTier(); });
   }
 
   /* ---------- Figure 2: what a model upgrade did on Coinbase's fraud benchmark ---------- */
   function coinbaseFigure(fig) {
-    const NF = 813; // confirmed fraudulent payments in the benchmark
-    // change in percentage points for recall, recall by dollars, precision and F1; null where only the direction was reported
+    // reported change in percentage points for recall, recall by dollars, precision and F1; null where only the direction was reported
     const UP = [
-      { k: 'sonnet', a: 'Sonnet 4.6', b: 'Sonnet 5', v: [-22.2, -22.9, null, null] },
-      { k: 'gpt', a: 'GPT-5.4', b: 'GPT-5.6 Sol', v: [-20.7, -21.8, 11.5, -6.1] },
-      { k: 'opus', a: 'Opus 4.5', b: 'Opus 5', v: [-0.8, -1.9, -8.7, -5.5] },
-    ], MEASURES = ['Recall', 'Recall by dollars', 'Precision', 'F1'];
+      { a: 'Sonnet 4.6', b: 'Sonnet 5', v: [-22.2, -22.9, null, null] },
+      { a: 'GPT-5.4', b: 'GPT-5.6 Sol', v: [-20.7, -21.8, 11.5, -6.1] },
+      { a: 'Opus 4.5', b: 'Opus 5', v: [-0.8, -1.9, -8.7, -5.5] },
+    ], MEASURES = ['Recall', 'Recall by dollars', 'Precision', 'F1'], MAX = 32;
     const F = frame(fig, {
-      plate: 'Coinbase fraud benchmark · 813 fraudulent payments',
+      plate: 'Coinbase fraud benchmark · change in recall',
       title: 'Two of three newer models caught far less of the same fraud.',
-      caption: ['Orange dots are payments the newer model no longer caught, estimated from the reported change in recall. Source: ', { t: 'Coinbase', href: 'https://www.coinbase.com/blog/part-two-owning-intelligence-series' }, '.'],
+      caption: ['Change in recall, in percentage points, on the same 813 fraudulent payments. Source: ', { t: 'Coinbase', href: 'https://www.coinbase.com/blog/part-two-owning-intelligence-series' }, '.'],
     });
-    let prog = reduce ? 1 : 0, paint = () => {}, started = reduce, raf = 0;
-    responsive(F.plot, W => {
-      F.plot.textContent = '';
-      const narrow = W < 560, n = narrow ? 1 : 3, gap = narrow ? 0 : 36, cw = (W - gap * (n - 1)) / n;
-      const cols = Math.floor(cw / (narrow ? 6 : 6.6)), pitch = cw / cols, gh = Math.ceil(NF / cols) * pitch, rad = pitch * 0.34, R = +rad.toFixed(2);
-      const headH = 48, blockH = headH + gh, vgap = 26, H = narrow ? UP.length * blockH + (UP.length - 1) * vgap : blockH;
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': UP.map(u => `${u.a} to ${u.b}: about ${Math.round(-u.v[0] * NF / 100)} fewer of the ${NF} fraudulent payments caught`).join('. ') }, F.plot);
-      const dots = (x0, y0, from, to) => { let d = ''; for (let j = from; j < to; j++) { const cx = x0 + (j % cols) * pitch + pitch / 2, cy = y0 + Math.floor(j / cols) * pitch + pitch / 2; d += `M${(cx - rad).toFixed(1)},${cy.toFixed(1)}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0Z`; } return d; };
-      const cells = UP.map((u, i) => {
-        const x0 = narrow ? 0 : i * (cw + gap), y0 = narrow ? i * (blockH + vgap) : 0, N = Math.round(-u.v[0] * NF / 100);
-        const g = el('g', { 'data-k': u.k, tabindex: 0, role: 'img', 'aria-label': `${u.a} to ${u.b}: about ${N} fewer caught` }, svg);
-        const t = el('text', { x: x0, y: y0 + 13, 'font-size': 14 }, g); el('tspan', { class: 'mut' }, t, `${u.a} → `); el('tspan', { class: 'ink', 'font-weight': 600 }, t, u.b);
-        const s = el('text', { x: x0, y: y0 + 35, 'font-size': 13 }, g), num = el('tspan', { class: 'ink', 'font-size': 17, 'font-weight': 600 }, s, `≈${N}`); el('tspan', { dx: 6, class: 'mut' }, s, 'fewer caught');
-        const rest = el('path', { fill: 'var(--ef-n)', opacity: 0.4 }, g), gone = el('path', { fill: 'var(--ef-b)' }, g);
-        el('rect', { x: x0, y: y0, width: cw, height: blockH, class: 'hit' }, g);
-        interactive(g, F, svg, u.k, () => [{ k: `${u.a} → ${u.b}` }].concat(MEASURES.map((m, j) => ({ t: `${m}: ${u.v[j] == null ? 'fell' : signed(u.v[j]) + ' points'}` }))));
-        return { x0, y0: y0 + headH, N, rest, gone, num };
-      });
-      paint = p => cells.forEach(c => { const k = Math.round(c.N * p); c.gone.setAttribute('d', dots(c.x0, c.y0, 0, k)); c.rest.setAttribute('d', dots(c.x0, c.y0, k, NF)); c.num.textContent = `≈${k}`; });
-      paint(prog); rove(svg);
+    const rows = h('div', { class: 'ef-rows ef-drop', role: 'list' }, F.plot);
+    UP.forEach(u => {
+      const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${u.a} to ${u.b}: recall changed by ${signed(u.v[0])} percentage points` }, rows);
+      const who = h('span', { class: 'who' }, b); h('span', {}, who, `${u.a} → `); h('b', {}, who, u.b);
+      const track = h('span', { class: 'ef-track' }, b); track.style.setProperty('--w', (-u.v[0] / MAX * 100).toFixed(1) + '%'); h('i', {}, track); h('em', {}, track, `${signed(u.v[0])} pts`);
+      const lines = [{ b: `${u.a} → ${u.b}` }].concat(MEASURES.map((m, j) => ({ t: `${m}: ${u.v[j] == null ? 'fell' : signed(u.v[j]) + ' points'}` })));
+      const at = e => F.show(lines, e.clientX, e.clientY);
+      b.addEventListener('pointerenter', at); b.addEventListener('pointermove', at); b.addEventListener('pointerleave', F.hide);
+      b.addEventListener('focus', () => { const r = b.getBoundingClientRect(); F.show(lines, r.left + r.width / 2, r.top, r.bottom); }); b.addEventListener('blur', F.hide);
     });
-    // count the lost payments in the first time the figure is on screen
-    if (!started && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => {
-        if (!e.isIntersecting || started) return; started = true; io.disconnect(); const t0 = performance.now();
-        const step = now => { prog = ease(clamp((now - t0) / 1100)); paint(prog); if (prog < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step);
-      }), { threshold: 0.35 });
-      io.observe(fig); cleanups.push(() => { io.disconnect(); cancelAnimationFrame(raf); });
-    } else { prog = 1; paint(1); }
+    // the bars grow in the first time the figure is on screen
+    if (reduce || !('IntersectionObserver' in window)) rows.classList.add('in');
+    else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { rows.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 }); io.observe(fig); cleanups.push(() => io.disconnect()); }
   }
 
-  // A plot where the pointer only has to be near a mark: the nearest one lights up and shows its tooltip.
   function nearest(svg, F, W, H, marks, lines) {
     const over = el('rect', { x: 0, y: 0, width: W, height: H, class: 'hit' }, svg);
     const at = e => {
@@ -222,15 +244,14 @@ export function mountEssayFigures(root = document) {
     // each agent that took the top score: [model, date it joined the leaderboard, score on v1.2]
     const A = [['Gemini 3.1 Pro', '2026-02-20', 18.1], ['Opus 4.7', '2026-04-24', 24.3], ['Opus 4.8', '2026-06-09', 31.0], ['Opus 5', '2026-07-28', 35.7], ['Opus 5.5', '2026-09-30', 43.8], ['Fable 5.2', '2026-11-12', 44.6]]
       .map(r => ({ name: r[0], d: r[1], v: r[2], k: r[0] }));
-    const LABEL = new Set(['Gemini 3.1 Pro', 'Opus 4.8', 'Fable 5.2']);
     const F = frame(fig, {
       plate: 'PostTrainBench · best AI agent so far',
-      title: 'AI agents now close 90% of the gap to lab-tuned models.',
+      title: 'AI agents are getting better at post-\u2060training other models.',
       caption: ['Each agent gets 10 hours on one GPU to post-train small open models. Source: ', { t: 'PostTrainBench', href: 'https://posttrainbench.com' }, '.'],
     });
     responsive(F.plot, W => {
       F.plot.textContent = '';
-      const narrow = W < 560, H = narrow ? 260 : 300, mL = 0, mR = narrow ? 8 : 16, mT = 26, mB = 28, d0 = day('2026-02-01'), d1 = day('2026-12-10');
+      const narrow = W < 560, H = 300, mL = 0, mR = narrow ? 8 : 16, mT = 26, mB = 28, d0 = day('2026-02-01'), d1 = day('2026-12-10');
       const X = d => mL + (W - mL - mR) * (d - d0) / (d1 - d0), Y = v => mT + (H - mT - mB) * (1 - v / 50);
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Best PostTrainBench score over 2026. Untuned base models ${BASE}, lab-tuned models ${INST}. ` + A.map(a => `${a.name} ${a.v}`).join(', ') }, F.plot);
       ['2026-02-01', '2026-04-01', '2026-06-01', '2026-08-01', '2026-10-01', '2026-12-01'].forEach((s, i) => el('text', { x: X(day(s)), y: H - 8, class: 'tick', 'text-anchor': i ? 'middle' : 'start' }, svg, MONTHS[+s.slice(5, 7) - 1]));
@@ -243,7 +264,10 @@ export function mountEssayFigures(root = document) {
       const marks = A.map((a, i) => {
         const cx = X(day(a.d)), cy = Y(a.v), g = el('g', { 'data-k': a.k }, svg), last = i === A.length - 1;
         el('circle', { cx, cy, r: 5, fill: 'var(--ef-a)', stroke: 'var(--ef-paper)', 'stroke-width': 2 }, g);
-        if (LABEL.has(a.name)) { const t = el('text', { x: last ? cx + 4 : cx - 9, y: i && !last ? cy - 9 : cy + 20, 'text-anchor': i ? 'end' : 'start', 'font-size': 12.5 }, g); if (!i) t.setAttribute('x', cx - 4); const two = last && narrow; if (two) t.setAttribute('x', xe); el('tspan', {}, t, a.name + (two ? '' : ' ')); el('tspan', two ? { class: 'mono ink', 'font-weight': 500, x: xe, dy: 16 } : { class: 'mono ink', 'font-weight': 500 }, t, a.v.toFixed(1)); }
+        // every agent is named: the first below its step, the last below the line it ends, the rest to the left of their dot
+        const mid = i > 0 && !last, two = narrow && i > 0, lx = !i ? cx - 4 : last ? (two ? xe : cx + 4) : cx - 10;
+        const t = el('text', { x: lx, y: mid ? cy + (two ? -3 : 4) : cy + 20, 'text-anchor': i ? 'end' : 'start', 'font-size': 12.5 }, g);
+        el('tspan', {}, t, a.name + (two ? '' : ' ')); el('tspan', two ? { class: 'mono ink', 'font-weight': 500, x: lx, dy: 15 } : { class: 'mono ink', 'font-weight': 500 }, t, a.v.toFixed(1));
         return { cx, cy, k: a.k, a };
       });
       nearest(svg, F, W, H, marks, m => [{ b: m.a.v.toFixed(1) }, { k: m.a.name }, { t: `${Math.round(100 * (m.a.v - BASE) / (INST - BASE))}% of the gap, ${fmtDate(m.a.d)}` }]);
