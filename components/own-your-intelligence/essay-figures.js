@@ -295,7 +295,7 @@ export function mountEssayFigures(root = document) {
     ];
     const caption = ['Each full bar is the cost of the model that company replaced. Sources: '];
     T.forEach((t, i) => { caption.push({ t: t.src, href: t.href }); caption.push(i < T.length - 1 ? ', ' : '.'); });
-    const F = frame(fig, { plate: 'Reported cost to serve a post-trained model', title: 'Post-\u2060trained models serve at a tenth to two-\u2060fifths of the old cost, at similar or better quality.', caption });
+    const F = frame(fig, { plate: 'Reported cost to serve a post-trained model', title: 'Post-\u2060trained models serve at a tenth to two-\u2060fifths of the cost of the closed models they replaced, at similar or better quality.', caption });
     const rows = h('div', { class: 'ef-rows', role: 'list' }, F.plot);
     T.forEach(t => {
       const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${t.who}: about ${t.frac} of the cost. ${t.said}, ${t.vs}. ${t.q}.` }, rows);
