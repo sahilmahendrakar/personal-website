@@ -143,7 +143,7 @@ export function mountEssayFigures(root = document) {
     }
     // columns on the same scale as "By lab"; each full column is all AI builders
     function builders(W) {
-      const narrow = W < 560, H = PH, top = 26, bot = 30, n = BUILDERS.length, Y = v => top + (H - top - bot) * (1 - v / 100), base = Y(0);
+      const narrow = W < 560, H = PH, top = 26, bot = 30, Y = v => top + (H - top - bot) * (1 - v / 100), base = Y(0);
       const right = narrow ? 104 : 132, slot = (W - right) / 4, bw = Math.min(narrow ? 44 : 64, slot * 0.56);
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Share of AI builders who post-train their own models: ' + BUILDERS.map(d => `${d.y} ${d.v}%`).join(', ') }, F.plot);
       BUILDERS.forEach((d, i) => {
@@ -223,7 +223,9 @@ export function mountEssayFigures(root = document) {
       ['GLM-5.1', '2026-04-07', 134, 'Claude Opus 4.5'], ['Kimi K2.6', '2026-04-20', 74, 'GPT-5.3 Codex'], ['DeepSeek V4 Pro', '2026-04-24', 66, 'Claude Sonnet 4.6'],
       ['MiniMax-M3', '2026-06-01', 104, 'Claude Sonnet 4.6'], ['GLM-5.2', '2026-06-16', 103, 'GPT-5.4'], ['Kimi K3', '2026-07-27', 95, null],
     ].map(r => ({ name: r[0], d: r[1], lag: r[2], prop: r[3], k: r[0] }));
-    const LABEL = new Set(['DeepSeek V3', 'Kimi K3']), MO = 30.44;
+    // labelled: each major open lab's best-known release, placed by hand to stay clear of other dots; phones keep the 2026 ones
+    const LABEL = { 'Llama 3.1 405B': ['a', 'middle'], 'DeepSeek R1': ['b', 'middle'], 'Qwen3 235B': ['a', 'middle'], 'gpt-oss-120b': ['b', 'end'],
+      'DeepSeek V4 Pro': ['b', 'end'], 'GLM-5.2': ['a', 'start'], 'Kimi K3': ['r', 'start'] }, PHONE = new Set(['DeepSeek V4 Pro', 'GLM-5.2', 'Kimi K3']), MO = 30.44;
     const F = frame(fig, {
       plate: 'How far open models trail closed ones',
       title: 'Open models are closing the gap: they now trail by two to four months.',
@@ -241,7 +243,11 @@ export function mountEssayFigures(root = document) {
       const marks = FR.map(r => {
         const cx = X(day(r.d)), cy = Y(r.lag), g = el('g', { 'data-k': r.k }, svg);
         el('circle', { cx, cy, r: 4.5, fill: r.prop ? 'var(--ef-a)' : 'var(--ef-paper)', stroke: r.prop ? 'var(--ef-paper)' : 'var(--ef-a)', 'stroke-width': r.prop ? 1.5 : 2 }, g);
-        if (LABEL.has(r.name)) el('text', { x: cx + 9, y: cy + 4.5, 'font-size': 13 }, g, r.name);
+        const L = LABEL[r.name];
+        if (L && (!narrow || PHONE.has(r.name))) {
+          const [side, anchor] = L, dx = side === 'r' ? 9 : anchor === 'end' ? 4 : anchor === 'start' ? -4 : 0;
+          el('text', { x: cx + dx, y: side === 'a' ? cy - 10 : side === 'b' ? cy + 19 : cy + 4.5, 'text-anchor': anchor, 'font-size': 12.5 }, g, r.name);
+        }
         return { cx, cy, k: r.k, r };
       });
       nearest(svg, F, W, H, marks, m => [{ b: `${m.r.lag} days` }, { k: m.r.name }, { t: m.r.prop ? `behind ${m.r.prop}, released ${fmtDate(m.r.d)}` : `released ${fmtDate(m.r.d)}; measured on a different index` }]);
