@@ -72,6 +72,20 @@ export const COLD_STARTS_POST: PostData = {
   readingMinutes: 7,
 };
 
+export const OWN_YOUR_INTELLIGENCE_POST: PostData = {
+  id: 'own-your-intelligence',
+  title: 'The Case for the Own-Your-Intelligence Era',
+  subtitle:
+    'Are we heading toward a future where frontier labs rent intelligence to everyone, or one where more and more companies own their own models?',
+  date: '2026-12-07',
+  contentHtml: '',
+  substackUrl: '',
+  coverImage: '/writings/own-your-intelligence/img/cover.gif',
+  readingMinutes: 10,
+};
+
+// The own-your-intelligence essay is a preview for now: its page exists, but it is left out of the list below
+// until the Cerebellum blog's copy is live.
 const NATIVE_POSTS: PostData[] = [COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
 
 /** Native and Substack posts together, newest first. */
