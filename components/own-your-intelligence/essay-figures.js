@@ -83,25 +83,17 @@ export function mountEssayFigures(root = document) {
     const out = []; o.forEach(p => { out[p.i] = p.y; }); return out;
   }
 
-  /* ---------- Figure 1: who enterprises pay for models, with a tab for post-training ---------- */
+  /* ---------- Figure 1: who enterprises pay for models, by year ---------- */
   function shareFigure(fig) {
     const M24 = 'https://menlovc.com/2024-the-state-of-generative-ai-in-the-enterprise/', M25 = 'https://menlovc.com/perspective/2025-the-state-of-generative-AI-in-the-enterprise/', M26 = 'https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/';
     // Menlo's estimates of each lab's share of enterprise LLM API spending; 2023 and 2024 come from its 2024 and 2025 reports.
     // go is null where Menlo published no Google figure, so Google sits inside the remainder that year.
     const YEARS = [{ y: 2023, an: 12, oa: 50, go: 7 }, { y: 2024, an: 24, oa: 34, go: null }, { y: 2025, an: 40, oa: 27, go: 21 }, { y: 2026, an: 55, oa: 31, go: 9 }];
-    const BUILDERS = [{ y: '2025', v: 6 }, { y: '2026', v: 10 }];
-    const VIEWS = [
-      { plate: 'Share of enterprise LLM API spending', title: 'Two labs went from 67% to 86% of enterprise API spending.', legend: [],
-        caption: ['Menlo Ventures’ yearly estimates. Menlo gave no figure for Google in 2024, so it is part of the striped remainder. Sources: ', { t: '2024', href: M24 }, ', ', { t: '2025', href: M25 }, ' and ', { t: '2026', href: M26 }, ' reports.'] },
-      { plate: 'AI builders who post-train their own models', title: 'Only 10% of AI builders post-train their own models, up from 6% a year ago.', legend: [],
-        caption: ['Each full column is all AI builders. Menlo reports this for 2025 and 2026 only. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
-    ];
-    let view = 0, redraw = () => {};
     const PH = 260;
     const F = frame(fig, {
-      plate: VIEWS[0].plate, title: VIEWS[0].title, caption: VIEWS[0].caption, legend: [],
-      tabs: ['By lab', 'Post-training'], tabsLabel: 'What to show',
-      onTab: i => { view = i; const V = VIEWS[i]; F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption); F.setLegend(V.legend); F.hide(); redraw(); },
+      plate: 'Share of enterprise LLM API spending',
+      title: 'Two labs went from 67% to 86% of enterprise API spending.',
+      caption: ['Menlo Ventures’ yearly estimates. Menlo gave no figure for Google in 2024, so it is part of the striped remainder. Sources: ', { t: '2024', href: M24 }, ', ', { t: '2025', href: M25 }, ' and ', { t: '2026', href: M26 }, ' reports.'],
     });
     const tipOn = (node, lines) => {
       const at = e => F.show(lines, e.clientX, e.clientY);
@@ -141,34 +133,7 @@ export function mountEssayFigures(root = document) {
       });
       rove(svg);
     }
-    // columns on the same scale as "By lab"; each full column is all AI builders
-    function builders(W) {
-      const narrow = W < 560, H = PH, top = 26, bot = 30, Y = v => top + (H - top - bot) * (1 - v / 100), base = Y(0);
-      const right = narrow ? 104 : 132, slot = (W - right) / 4, bw = Math.min(narrow ? 44 : 64, slot * 0.56);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Share of AI builders who post-train their own models: ' + BUILDERS.map(d => `${d.y} ${d.v}%`).join(', ') }, F.plot);
-      BUILDERS.forEach((d, i) => {
-        // same slots as 2025 and 2026 in "By lab", so the years line up when switching tabs
-        const x = slot * (i + 2) + (slot - bw) / 2, y = Y(d.v);
-        const g = el('g', { tabindex: 0, role: 'img', 'aria-label': `${d.y}: ${d.v}% of AI builders post-train their own models` }, svg);
-        el('path', { d: `M${x},${base}V${Y(100) + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${base}Z`, fill: 'var(--ef-soft)', stroke: 'var(--ef-hair)', 'stroke-width': 1.2 }, g);
-        el('path', { d: `M${x},${base}V${y + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${base}Z`, fill: 'var(--ef-a)' }, g);
-        el('text', { x: x + bw / 2, y: y - 9, 'text-anchor': 'middle', 'font-size': 14, class: 'mono ink', 'font-weight': 600 }, g, `${d.v}%`);
-        el('text', { x: x + bw / 2, y: base + 19, 'text-anchor': 'middle', class: 'tick' }, g, d.y);
-        el('rect', { x: x - 8, y: top - 20, width: bw + 16, height: base - top + 40, class: 'hit' }, g);
-        tipOn(g, [{ b: `${d.v}% of AI builders` }, { t: `post-train their own models (${d.y})` }]);
-      });
-      rove(svg);
-    }
-    // Keep the card the same size on both tabs: reserve the taller of each tab's heading and caption at this width.
-    const head = F.title.parentNode, cap = fig.querySelector('figcaption');
-    const reserve = () => {
-      head.style.minHeight = cap.style.minHeight = '';
-      let hh = 0, ch = 0;
-      VIEWS.forEach(V => { F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption); hh = Math.max(hh, head.offsetHeight); ch = Math.max(ch, cap.offsetHeight); });
-      const V = VIEWS[view]; F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption);
-      head.style.minHeight = hh + 'px'; cap.style.minHeight = ch + 'px';
-    };
-    redraw = responsive(F.plot, W => { F.plot.textContent = ''; reserve(); if (view === 0) byLab(W); else builders(W); });
+    responsive(F.plot, W => { F.plot.textContent = ''; byLab(W); });
   }
 
   /* ---------- Figure 2: what a model upgrade did on Coinbase's fraud benchmark ---------- */
