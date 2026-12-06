@@ -16,13 +16,15 @@ import './cold-starts.css';
 const urbanist = Urbanist({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-urbanist' });
 
 const URL = `https://sahilmahendrakar.com/writings/${post.id}`;
+const CANONICAL_URL = 'https://www.cerebellumlabs.ai/blog/fast-cold-starts/';
 // The cover is an animated GIF; link previews get a titled still. www directly so crawlers skip the redirect.
 const SHARE_IMAGE = 'https://www.sahilmahendrakar.com/writings/cold-starts/img/og.png';
 
 export const metadata: Metadata = {
   title: post.title,
   description: post.subtitle,
-  alternates: { canonical: URL },
+  // The Cerebellum blog's copy is the original; search engines index that one instead of this one.
+  alternates: { canonical: CANONICAL_URL },
   openGraph: { type: 'article', title: post.title, description: post.subtitle, publishedTime: post.date, url: URL, images: [SHARE_IMAGE] },
   twitter: { card: 'summary_large_image', title: post.title, description: post.subtitle, images: [SHARE_IMAGE] },
 };
