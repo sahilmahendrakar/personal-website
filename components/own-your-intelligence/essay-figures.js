@@ -76,30 +76,31 @@ export function mountEssayFigures(root = document) {
     });
   }
 
-  /* ---------- Figure 1: who enterprises pay for models, with tabs for history, post-training and model tier ---------- */
+  // Keep labels at least `gap` apart, moving each as little as possible.
+  function spread(ys, gap) {
+    const o = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y);
+    for (let pass = 0; pass < 8; pass++) for (let i = 1; i < o.length; i++) { const d = o[i].y - o[i - 1].y; if (d < gap) { const m = (gap - d) / 2; o[i - 1].y -= m; o[i].y += m; } }
+    const out = []; o.forEach(p => { out[p.i] = p.y; }); return out;
+  }
+
+  /* ---------- Figure 1: who enterprises pay for models, with a tab for post-training ---------- */
   function shareFigure(fig) {
     const M24 = 'https://menlovc.com/2024-the-state-of-generative-ai-in-the-enterprise/', M25 = 'https://menlovc.com/perspective/2025-the-state-of-generative-AI-in-the-enterprise/', M26 = 'https://menlovc.com/perspective/2026-the-state-of-enterprise-ai/';
-    // Menlo's estimates of each lab's share of enterprise LLM API spending; 2023 and 2024 come from its 2024 and 2025 reports
-    const YEARS = [{ y: 2023, an: 12, oa: 50 }, { y: 2024, an: 24, oa: 34 }, { y: 2025, an: 40, oa: 27 }, { y: 2026, an: 55, oa: 31 }];
+    // Menlo's estimates of each lab's share of enterprise LLM API spending; 2023 and 2024 come from its 2024 and 2025 reports.
+    // go is null where Menlo published no Google figure, so Google sits inside the remainder that year.
+    const YEARS = [{ y: 2023, an: 12, oa: 50, go: 7 }, { y: 2024, an: 24, oa: 34, go: null }, { y: 2025, an: 40, oa: 27, go: 21 }, { y: 2026, an: 55, oa: 31, go: 9 }];
     const BUILDERS = [{ y: '2025', v: 6 }, { y: '2026', v: 10 }];
-    // Q3 2025 to Q3 2026; null where Menlo reports nothing
-    const TIERS = [
-      { cap: 'Share of spending', rows: [{ name: 'Frontier', a: 35, b: 63 }, { name: 'Smaller closed', a: null, b: null }, { name: 'Open', a: 6, b: 4 }] },
-      { cap: 'Share of tokens', rows: [{ name: 'Frontier', a: 18, b: 42 }, { name: 'Smaller closed', a: 29, b: 13 }, { name: 'Open', a: 11, b: 19 }] },
-    ];
     const VIEWS = [
       { plate: 'Share of enterprise LLM API spending', title: 'Two labs went from 67% to 86% of enterprise API spending.', legend: [],
-        caption: ['Menlo Ventures’ yearly estimates. Sources: ', { t: '2024', href: M24 }, ', ', { t: '2025', href: M25 }, ' and ', { t: '2026', href: M26 }, ' reports.'] },
+        caption: ['Menlo Ventures’ yearly estimates. Menlo gave no figure for Google in 2024, so it is part of the striped remainder. Sources: ', { t: '2024', href: M24 }, ', ', { t: '2025', href: M25 }, ' and ', { t: '2026', href: M26 }, ' reports.'] },
       { plate: 'AI builders who post-train their own models', title: 'Only 10% of AI builders post-train their own models, up from 6% a year ago.', legend: [],
-        caption: ['Each full bar is all AI builders. Menlo reports this for 2025 and 2026 only. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
-      { plate: 'Enterprise AI by model tier', title: 'Frontier models went from 35% to 63% of enterprise AI spending in a year.',
-        legend: [{ name: 'Q3 2025', color: 'var(--ef-n)', mark: 'sq' }, { name: 'Q3 2026', color: 'var(--ef-a)', mark: 'sq' }],
-        caption: ['Menlo does not report smaller closed models’ share of spending. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
+        caption: ['Each full column is all AI builders. Menlo reports this for 2025 and 2026 only. Source: ', { t: 'Menlo Ventures', href: M26 }, '.'] },
     ];
     let view = 0, redraw = () => {};
+    const PH = 260;
     const F = frame(fig, {
       plate: VIEWS[0].plate, title: VIEWS[0].title, caption: VIEWS[0].caption, legend: [],
-      tabs: ['By lab', 'Post-training', 'By model tier'], tabsLabel: 'What to show',
+      tabs: ['By lab', 'Post-training'], tabsLabel: 'What to show',
       onTab: i => { view = i; const V = VIEWS[i]; F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption); F.setLegend(V.legend); F.hide(); redraw(); },
     });
     const tipOn = (node, lines) => {
@@ -107,58 +108,67 @@ export function mountEssayFigures(root = document) {
       node.addEventListener('pointerenter', at); node.addEventListener('pointermove', at); node.addEventListener('pointerdown', at); node.addEventListener('pointerleave', F.hide);
       node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); F.show(lines, r.left + r.width / 2, r.top, r.bottom); }); node.addEventListener('blur', F.hide);
     };
-    // grow bars in once the figure is on screen, and at once after that
-    let seen = reduce || !('IntersectionObserver' in window);
-    const grow = box => { if (seen) { requestAnimationFrame(() => box.classList.add('in')); return; } const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen = true; box.classList.add('in'); io.disconnect(); } }), { threshold: 0.4 }); io.observe(fig); cleanups.push(() => io.disconnect()); };
-
     function byLab(W) {
-      const narrow = W < 560, H = 236, top = 26, bot = 30, right = narrow ? 92 : 120, n = YEARS.length;
-      const slot = (W - right) / n, bw = Math.min(narrow ? 44 : 64, slot * 0.56), Y = v => top + (H - top - bot) * (1 - v / 90), base = Y(0);
-      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Anthropic and OpenAI share of enterprise LLM API spending: ' + YEARS.map(d => `${d.y} ${d.an + d.oa}% (Anthropic ${d.an}%, OpenAI ${d.oa}%)`).join(', ') }, F.plot);
-      el('line', { x1: 0, x2: W - right + 8, y1: base, y2: base, class: 'axis' }, svg);
+      const narrow = W < 560, H = PH, top = 26, bot = 30, right = narrow ? 104 : 132, n = YEARS.length;
+      const slot = (W - right) / n, bw = Math.min(narrow ? 44 : 64, slot * 0.56), Y = v => top + (H - top - bot) * (1 - v / 100), base = Y(0);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Share of enterprise LLM API spending by lab: ' + YEARS.map(d => `${d.y}: Anthropic ${d.an}%, OpenAI ${d.oa}%, ` + (d.go == null ? `Google and all others ${100 - d.an - d.oa}%` : `Google ${d.go}%, all others ${100 - d.an - d.oa - d.go}%`)).join('. ') }, F.plot);
+      const defs = el('defs', {}, svg), pat = el('pattern', { id: 'ef-stripe', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+      el('rect', { width: 6, height: 6, fill: 'var(--ef-n)', opacity: 0.16 }, pat); el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--ef-n)', 'stroke-width': 2, opacity: 0.55 }, pat);
       YEARS.forEach((d, i) => {
-        const x = slot * i + (slot - bw) / 2, yA = Y(d.an), yT = Y(d.an + d.oa), last = i === n - 1;
-        const g = el('g', { tabindex: 0, role: 'img', 'aria-label': `${d.y}: ${d.an + d.oa}%, Anthropic ${d.an}%, OpenAI ${d.oa}%` }, svg);
-        el('rect', { x, y: yA, width: bw, height: base - yA, fill: 'var(--ef-b)' }, g);
-        el('path', { d: `M${x},${yA - 2}V${yT + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${yA - 2}Z`, fill: 'var(--ef-b)', opacity: 0.45 }, g);
-        el('text', { x: x + bw / 2, y: yT - 9, 'text-anchor': 'middle', 'font-size': 14, class: 'mono ink', 'font-weight': 600 }, g, `${d.an + d.oa}%`);
+        const x = slot * i + (slot - bw) / 2, last = i === n - 1, two = d.an + d.oa;
+        const segs = [{ v: d.an, name: 'Anthropic', fill: 'var(--ef-b)' }, { v: d.oa, name: 'OpenAI', fill: 'var(--ef-b)', op: 0.45 }]
+          .concat(d.go == null ? [{ v: 100 - two, name: 'Google and all others', fill: 'url(#ef-stripe)' }] : [{ v: d.go, name: 'Google', fill: 'var(--ef-n)', op: 0.6 }, { v: 100 - two - d.go, name: 'All others', fill: 'var(--ef-n)', op: 0.25 }]);
+        const g = el('g', { tabindex: 0, role: 'img', 'aria-label': `${d.y}: ` + segs.map(s => `${s.name} ${s.v}%`).join(', ') }, svg);
+        let acc = 0; const mids = [];
+        segs.forEach((sg, k) => {
+          const y1 = Y(acc), y0 = Y(acc + sg.v), topSeg = k === segs.length - 1, h = Math.max(0, y1 - y0 - (k ? 2 : 0));
+          const a = { fill: sg.fill }; if (sg.op) a.opacity = sg.op;
+          el('path', topSeg ? Object.assign({ d: `M${x},${y0 + h}V${y0 + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${y0 + h}Z` }, a) : Object.assign({ d: `M${x},${y1 - (k ? 2 : 0)}V${y1 - (k ? 2 : 0) - h}H${x + bw}V${y1 - (k ? 2 : 0)}Z` }, a), g);
+          mids.push((y0 + y1) / 2); acc += sg.v;
+        });
+        // the two leaders' combined share, the number the title is about
+        const yT = Y(two);
+        el('line', { x1: x - 6, x2: x + bw + 6, y1: yT - 1, y2: yT - 1, stroke: 'var(--ef-ink)', 'stroke-width': 1.5 }, g);
+        // beside the marker on wide screens; above the bar on phones, where the gaps between bars are too narrow
+        el('text', narrow ? { x: x + bw / 2, y: Y(100) - 8, 'text-anchor': 'middle', 'font-size': 13, class: 'mono ink', 'font-weight': 600 } : { x: x - 10, y: yT + 4, 'text-anchor': 'end', 'font-size': 13, class: 'mono ink', 'font-weight': 600 }, g, `${two}%`);
         el('text', { x: x + bw / 2, y: base + 19, 'text-anchor': 'middle', class: 'tick' }, g, String(d.y));
         if (last) {
-          const lx = x + bw + 10;
-          [[(yA + base) / 2, d.an, 'Anthropic'], [(yT + yA) / 2, d.oa, 'OpenAI']].forEach(([y, v, name]) => { const t = el('text', { x: lx, y: y + 4.5, 'font-size': 13 }, g); el('tspan', { class: 'mono ink', 'font-weight': 500 }, t, `${v}%`); el('tspan', { dx: 6 }, t, name); });
+          const ys = spread(mids, 16), lx = x + bw + 12;
+          segs.forEach((sg, k) => { const t = el('text', { x: lx, y: ys[k] + 4.5, 'font-size': 13 }, g); el('tspan', { class: 'mono ink', 'font-weight': 500 }, t, `${sg.v}%`); el('tspan', { dx: 6 }, t, sg.name); });
         }
         el('rect', { x: x - 8, y: top - 20, width: bw + 16, height: base - top + 40, class: 'hit' }, g);
-        tipOn(g, [{ b: `${d.an + d.oa}% in ${d.y}` }, { t: `Anthropic ${d.an}%` }, { t: `OpenAI ${d.oa}%` }]);
+        tipOn(g, [{ b: `${d.y}: Anthropic and OpenAI ${two}%` }].concat(segs.map(s => ({ t: `${s.name} ${s.v}%` }))));
       });
       rove(svg);
     }
-    function builders() {
-      const rows = h('div', { class: 'ef-rows', role: 'list' }, F.plot);
-      BUILDERS.forEach(d => {
-        const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${d.y}: ${d.v}% of AI builders post-train their own models` }, rows);
-        h('span', { class: 'who' }, b, d.y);
-        const track = h('span', { class: 'ef-track' }, b); track.style.setProperty('--w', d.v + '%'); h('i', {}, track); h('em', {}, track, `${d.v}%`);
-        tipOn(b, [{ b: `${d.v}% of AI builders` }, { t: `post-train their own models (${d.y})` }]);
+    // columns on the same scale as "By lab"; each full column is all AI builders
+    function builders(W) {
+      const narrow = W < 560, H = PH, top = 26, bot = 30, n = BUILDERS.length, Y = v => top + (H - top - bot) * (1 - v / 100), base = Y(0);
+      const right = narrow ? 104 : 132, slot = (W - right) / 4, bw = Math.min(narrow ? 44 : 64, slot * 0.56);
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Share of AI builders who post-train their own models: ' + BUILDERS.map(d => `${d.y} ${d.v}%`).join(', ') }, F.plot);
+      BUILDERS.forEach((d, i) => {
+        // same slots as 2025 and 2026 in "By lab", so the years line up when switching tabs
+        const x = slot * (i + 2) + (slot - bw) / 2, y = Y(d.v);
+        const g = el('g', { tabindex: 0, role: 'img', 'aria-label': `${d.y}: ${d.v}% of AI builders post-train their own models` }, svg);
+        el('path', { d: `M${x},${base}V${Y(100) + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${base}Z`, fill: 'var(--ef-soft)', stroke: 'var(--ef-hair)', 'stroke-width': 1.2 }, g);
+        el('path', { d: `M${x},${base}V${y + 4}a4,4 0 0 1 4,-4H${x + bw - 4}a4,4 0 0 1 4,4V${base}Z`, fill: 'var(--ef-a)' }, g);
+        el('text', { x: x + bw / 2, y: y - 9, 'text-anchor': 'middle', 'font-size': 14, class: 'mono ink', 'font-weight': 600 }, g, `${d.v}%`);
+        el('text', { x: x + bw / 2, y: base + 19, 'text-anchor': 'middle', class: 'tick' }, g, d.y);
+        el('rect', { x: x - 8, y: top - 20, width: bw + 16, height: base - top + 40, class: 'hit' }, g);
+        tipOn(g, [{ b: `${d.v}% of AI builders` }, { t: `post-train their own models (${d.y})` }]);
       });
-      grow(rows);
+      rove(svg);
     }
-    function byTier() {
-      const box = h('div', { class: 'ef-tiers' }, F.plot);
-      TIERS.forEach(p => {
-        const col = h('div', { class: 'ef-tier' }, box);
-        h('p', { class: 'ef-tier-cap' }, col, p.cap);
-        p.rows.forEach(r => {
-          const row = h('div', { class: 'ef-tier-row', tabindex: 0, 'aria-label': r.a == null ? `${r.name}: not reported` : `${r.name}: ${r.a}% in Q3 2025, ${r.b}% in Q3 2026` }, col);
-          h('span', { class: 'who' }, row, r.name);
-          const bars = h('span', { class: 'ef-pair' }, row);
-          if (r.a == null) { h('span', { class: 'ef-na' }, bars, 'not reported'); return; }
-          [[r.a, 'old'], [r.b, 'new']].forEach(([v, c]) => { const s = h('span', { class: 'ef-thin ' + c }, bars); s.style.setProperty('--w', v + '%'); h('i', {}, s); h('em', {}, s, `${v}%`); });
-          tipOn(row, [{ b: `${r.name}: ${r.a}% → ${r.b}%` }, { t: `${p.cap.toLowerCase()}, Q3 2025 to Q3 2026` }]);
-        });
-      });
-      grow(box);
-    }
-    redraw = responsive(F.plot, W => { F.plot.textContent = ''; if (view === 0) byLab(W); else if (view === 1) builders(); else byTier(); });
+    // Keep the card the same size on both tabs: reserve the taller of each tab's heading and caption at this width.
+    const head = F.title.parentNode, cap = fig.querySelector('figcaption');
+    const reserve = () => {
+      head.style.minHeight = cap.style.minHeight = '';
+      let hh = 0, ch = 0;
+      VIEWS.forEach(V => { F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption); hh = Math.max(hh, head.offsetHeight); ch = Math.max(ch, cap.offsetHeight); });
+      const V = VIEWS[view]; F.setPlate(V.plate); F.setTitle(V.title); F.setCaption(V.caption);
+      head.style.minHeight = hh + 'px'; cap.style.minHeight = ch + 'px';
+    };
+    redraw = responsive(F.plot, W => { F.plot.textContent = ''; reserve(); if (view === 0) byLab(W); else builders(W); });
   }
 
   /* ---------- Figure 2: what a model upgrade did on Coinbase's fraud benchmark ---------- */
@@ -171,7 +181,7 @@ export function mountEssayFigures(root = document) {
     ], MEASURES = ['Recall', 'Recall by dollars', 'Precision', 'F1'], MAX = 32;
     const F = frame(fig, {
       plate: 'Coinbase fraud benchmark · change in recall',
-      title: 'Two of three newer models caught far less of the same fraud.',
+      title: 'Newer models performed worse on Coinbase\u2019s fraud benchmark.',
       caption: ['Change in recall, in percentage points, on the same 813 fraudulent payments. Source: ', { t: 'Coinbase', href: 'https://www.coinbase.com/blog/part-two-owning-intelligence-series' }, '.'],
     });
     const rows = h('div', { class: 'ef-rows ef-drop', role: 'list' }, F.plot);
@@ -215,9 +225,9 @@ export function mountEssayFigures(root = document) {
     ].map(r => ({ name: r[0], d: r[1], lag: r[2], prop: r[3], k: r[0] }));
     const LABEL = new Set(['DeepSeek V3', 'Kimi K3']), MO = 30.44;
     const F = frame(fig, {
-      plate: 'Time behind the closed frontier',
+      plate: 'How far open models trail closed ones',
       title: 'Open models are closing the gap: they now trail by two to four months.',
-      caption: ['Each dot is an open-weights model that set a record on the Artificial Analysis index. Sources: ', { t: 'Yaroslav Bulatov', href: 'https://yaroslavvb.github.io/artificial-analysis-oss-lag/' }, ', ', { t: 'Sebastian Raschka', href: 'https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html' }, '.'],
+      caption: ['Each dot is an open-weights model that set a new record for open models on the Artificial Analysis Intelligence Index. Its height is how long before its release a closed model had reached the same score. Sources: ', { t: 'Yaroslav Bulatov', href: 'https://yaroslavvb.github.io/artificial-analysis-oss-lag/' }, ', ', { t: 'Sebastian Raschka', href: 'https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html' }, '.'],
     });
     responsive(F.plot, W => {
       F.plot.textContent = '';
@@ -226,7 +236,7 @@ export function mountEssayFigures(root = document) {
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': 'Days between a closed model reaching a score and an open-weights model matching it: ' + FR.map(r => `${r.name} ${r.lag}`).join(', ') }, F.plot);
       el('rect', { x: mL, y: Y(4 * MO), width: W - mL - mR, height: Y(2 * MO) - Y(4 * MO), fill: 'var(--ef-a)', opacity: 0.1 }, svg);
       [0, 2, 4, 6, 8, 10].forEach(m => { el('line', { x1: mL, x2: W - mR, y1: Y(m * MO), y2: Y(m * MO), class: m ? 'grid' : 'axis' }, svg); el('text', { x: mL - 8, y: Y(m * MO) + 4, class: 'tick', 'text-anchor': 'end' }, svg, m); });
-      el('text', { x: mL + 6, y: Y(10 * MO) - 5, class: 'tick' }, svg, 'months behind');
+      el('text', { x: mL + 6, y: Y(10 * MO) - 5, class: 'tick' }, svg, narrow ? 'months behind a closed model' : 'months after a closed model reached the same score');
       [2023, 2024, 2025, 2026].forEach(yr => el('text', { x: X(day(`${yr}-01-01`)), y: H - 8, class: 'tick', 'text-anchor': 'middle' }, svg, yr));
       const marks = FR.map(r => {
         const cx = X(day(r.d)), cy = Y(r.lag), g = el('g', { 'data-k': r.k }, svg);

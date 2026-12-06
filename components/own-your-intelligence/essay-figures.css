@@ -102,20 +102,6 @@
 .ef-rows.in .ef-track i { width: var(--w); }
 .ef-track em { position: absolute; left: calc(var(--w) + 10px); top: 50%; transform: translateY(-50%); font: 500 13px/1 var(--ef-mono); font-style: normal; color: var(--ef-ink); white-space: nowrap; }
 .ef-legend:empty { display: none; }
-.ef-tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; padding: 2px 0; }
-.ef-tier-cap { margin: 0 0 10px !important; font: 500 11.5px/1.2 var(--ef-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ef-mut); }
-.ef-tier-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 0; outline-offset: 2px; }
-.ef-tier-row .who { font: 500 14px/1.2 var(--ef-sans); color: var(--ef-ink); }
-.ef-pair { display: grid; gap: 4px; min-height: 26px; align-content: center; }
-.ef-thin { position: relative; display: block; height: 11px; }
-.ef-thin i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0 3px 3px 0; transition: width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.ef-thin.old i { background: var(--ef-n); opacity: 0.55; }
-.ef-thin.new i { background: var(--ef-a); }
-.ef-tiers.in .ef-thin i { width: var(--w); }
-.ef-thin em { position: absolute; left: calc(var(--w) + 8px); top: 50%; transform: translateY(-50%); font: 500 12px/1 var(--ef-mono); font-style: normal; color: var(--ef-ink); white-space: nowrap; }
-.ef-thin.old em { color: var(--ef-mut); }
-.ef-na { font: 400 13px/1.2 var(--ef-sans); color: var(--ef-mut); font-style: italic; }
-@media (prefers-reduced-motion: reduce) { .ef-thin i { transition: none; } }
 .ef-drop .ef-row { grid-template-columns: 184px minmax(0, 1fr); }
 .ef-drop .who { font-weight: 400; color: var(--ef-mut); }
 .ef-drop .who b { font-weight: 600; color: var(--ef-ink); }
@@ -128,8 +114,6 @@
   .ef-row { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; }
   .ef-row .who { font-size: 14.5px; }
   .ef-drop .ef-row { grid-template-columns: minmax(0, 1fr); gap: 7px; }
-  .ef-tiers { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .ef-tier-row { grid-template-columns: 104px minmax(0, 1fr); }
   .ef-drop { gap: 16px; }
   .ef-fig figcaption { font-size: 13.5px; }
   .ef-hint { font-size: 11px; }
