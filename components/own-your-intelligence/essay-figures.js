@@ -283,20 +283,20 @@ export function mountEssayFigures(root = document) {
   /* ---------- Figure 6: what it costs to serve a post-trained model ---------- */
   function costFigure(fig) {
     const T = [
-      { who: 'Harvey', pct: 10, frac: '1/10', said: 'About one-tenth the cost per cell', vs: 'against the strongest baseline models', src: 'Harvey', href: 'https://www.harvey.ai/blog/post-training-update-harvey-tenet' },
-      { who: 'Decagon', pct: 17, frac: '1/6', said: 'Nearly six times lower cost per turn', vs: 'against closed models such as GPT-5 mini', src: 'Together AI', href: 'https://www.together.ai/customers/decagon' },
-      { who: 'Intercom', pct: 20, frac: '1/5', said: 'Roughly one-fifth the cost', vs: 'against using frontier models directly', src: 'VentureBeat', href: 'https://venturebeat.com/technology/intercoms-new-post-trained-fin-apex-1-0-beats-gpt-5-4-and-claude-sonnet-4-6' },
-      { who: 'EliseAI', pct: 40, frac: '2/5', said: 'About 60% lower inference cost', vs: 'against the closed APIs it used before', src: 'Baseten', href: 'https://www.baseten.co/resources/customers/how-eliseai-trains-specialized-models' },
+      { who: 'Harvey', pct: 10, frac: '1/10', said: 'About one-tenth the cost per cell', vs: 'against the strongest baseline models', q: 'Answer quality up 3.6 points, citation quality up 12.1', src: 'Harvey', href: 'https://www.harvey.ai/blog/post-training-update-harvey-tenet' },
+      { who: 'Decagon', pct: 17, frac: '1/6', said: 'Nearly six times lower cost per turn', vs: 'against closed models such as GPT-5 mini', q: 'Quality reported as preserved', src: 'Together AI', href: 'https://www.together.ai/customers/decagon' },
+      { who: 'Intercom', pct: 20, frac: '1/5', said: 'Roughly one-fifth the cost', vs: 'against using frontier models directly', q: 'Resolution rate 73.1%, against 71.1% for GPT-5.4', src: 'VentureBeat', href: 'https://venturebeat.com/technology/intercoms-new-post-trained-fin-apex-1-0-beats-gpt-5-4-and-claude-sonnet-4-6' },
+      { who: 'EliseAI', pct: 40, frac: '2/5', said: 'About 60% lower inference cost', vs: 'against the closed APIs it used before', q: 'Accuracy reported to match or exceed frontier models', src: 'Baseten', href: 'https://www.baseten.co/resources/customers/how-eliseai-trains-specialized-models' },
     ];
     const caption = ['Each full bar is the cost of the model that company replaced. Sources: '];
     T.forEach((t, i) => { caption.push({ t: t.src, href: t.href }); caption.push(i < T.length - 1 ? ', ' : '.'); });
-    const F = frame(fig, { plate: 'Reported cost to serve a post-trained model', title: 'Post-trained models serve at a tenth to two-fifths of the old cost.', caption });
+    const F = frame(fig, { plate: 'Reported cost to serve a post-trained model', title: 'Post-\u2060trained models serve at a tenth to two-\u2060fifths of the old cost, at similar or better quality.', caption });
     const rows = h('div', { class: 'ef-rows', role: 'list' }, F.plot);
     T.forEach(t => {
-      const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${t.who}: about ${t.frac} of the cost. ${t.said}, ${t.vs}.` }, rows);
+      const b = h('div', { class: 'ef-row', role: 'listitem', tabindex: 0, 'aria-label': `${t.who}: about ${t.frac} of the cost. ${t.said}, ${t.vs}. ${t.q}.` }, rows);
       h('span', { class: 'who' }, b, t.who);
       const track = h('span', { class: 'ef-track' }, b); track.style.setProperty('--w', t.pct + '%'); h('i', {}, track); h('em', {}, track, `≈${t.frac}`);
-      const lines = [{ b: t.said }, { t: t.vs }];
+      const lines = [{ b: t.said }, { t: t.vs }, { t: t.q }];
       const at = e => F.show(lines, e.clientX, e.clientY);
       b.addEventListener('pointerenter', at); b.addEventListener('pointermove', at); b.addEventListener('pointerleave', F.hide);
       b.addEventListener('focus', () => { const r = b.getBoundingClientRect(); F.show(lines, r.left + r.width / 2, r.top, r.bottom); }); b.addEventListener('blur', F.hide);
