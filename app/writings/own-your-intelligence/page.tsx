@@ -24,8 +24,6 @@ export const metadata: Metadata = {
   title: post.title,
   description: post.subtitle,
   alternates: { canonical: CANONICAL_URL },
-  // Preview only: keep it out of search results until the Cerebellum copy is live.
-  robots: { index: false, follow: false },
   openGraph: { type: 'article', title: post.title, description: post.subtitle, publishedTime: post.date, url: URL, images: [SHARE_IMAGE] },
   twitter: { card: 'summary_large_image', title: post.title, description: post.subtitle, images: [SHARE_IMAGE] },
 };

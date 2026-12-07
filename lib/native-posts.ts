@@ -84,9 +84,7 @@ export const OWN_YOUR_INTELLIGENCE_POST: PostData = {
   readingMinutes: 10,
 };
 
-// The own-your-intelligence essay is a preview for now: its page exists, but it is left out of the list below
-// until the Cerebellum blog's copy is live.
-const NATIVE_POSTS: PostData[] = [COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
+const NATIVE_POSTS: PostData[] = [OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
 
 /** Native and Substack posts together, newest first. */
 export async function getAllPosts(): Promise<PostData[]> {
