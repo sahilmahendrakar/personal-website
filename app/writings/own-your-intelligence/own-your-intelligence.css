@@ -1,0 +1,27 @@
+/* The own-your-intelligence essay. Builds on the Paradee and Earlybird post styles; everything here is scoped under .oyi.
+   The figures carry their own styles (components/own-your-intelligence/essay-figures.css). */
+.oyi .post-body .ef-fig { margin: 2.2em 0; }
+/* The figures' mono labels use --font-mono; on this site that should be Geist Mono, as in the other posts' figures. */
+.oyi .ef-fig { --font-mono: var(--font-geist-mono); }
+.oyi .post-body p + .ef-fig,
+.oyi .post-body .ef-fig + :is(p, h2) { margin-top: 1.75em; }
+.oyi .post-body li + li { margin-top: 0.5em; }
+
+/* Footnote markers */
+.oyi .post-body sup { font-size: 0.68em; line-height: 0; margin-left: 0.08em; }
+.oyi .post-body sup a { text-decoration: none; font-family: var(--font-sans); font-weight: 500; }
+
+/* Notes at the end */
+.oyi .post-body .ow-notes {
+  margin-top: 3.5em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--border);
+  font-size: 0.8em;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.oyi .post-body .ow-notes ol { margin: 0; }
+.oyi .post-body .ow-notes li { scroll-margin-top: 5rem; }
+.oyi .post-body .ow-notes li + li { margin-top: 0.75em; }
+.oyi .post-body .ow-backref { text-decoration: none; margin-left: 0.2em; }
+.oyi .post-body sup[id], .oyi .post-body [id^='fnref'] { scroll-margin-top: 5rem; }
