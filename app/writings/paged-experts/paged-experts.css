@@ -1,0 +1,19 @@
+/* The paged-experts post. It reuses the cold-start post's figure styles (.csf, from ../cold-starts/cold-starts.css)
+   and adds the one mark those don't have: an expert that had to be copied in. */
+.csf svg .miss { fill: var(--gpt); }
+
+/* Tables: text cells, so left-aligned, and headers that can wrap */
+.pe .post-body .pd-table-wrap { margin-top: 1.25em; }
+.pe .post-body .pd-table { font-size: 0.875rem; }
+.pe .post-body .pd-table thead th { white-space: normal; vertical-align: bottom; }
+.pe .post-body .pd-table td { color: var(--foreground); }
+.pe .post-body .pd-table td strong { font-weight: 600; }
+.pe .post-body .pd-table-wrap + p { margin-top: 1.25em; }
+.pe .post-body p.csf-note { margin-top: 0.75em; font-size: 0.8125rem; line-height: 1.5; color: var(--muted-foreground); }
+
+/* The launch command and the log line */
+.pe .post-body pre { overflow-x: auto; }
+.pe .post-body pre code { font-family: var(--font-geist-mono), ui-monospace, Menlo, monospace; }
+
+.pe .pe-also { margin-top: 2.5em; font-size: 0.9375rem; color: var(--muted-foreground); }
+.pe .post-body pre + p { margin-top: 1.6em; }

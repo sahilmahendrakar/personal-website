@@ -84,7 +84,19 @@ export const OWN_YOUR_INTELLIGENCE_POST: PostData = {
   readingMinutes: 10,
 };
 
-const NATIVE_POSTS: PostData[] = [OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
+export const PAGED_EXPERTS_POST: PostData = {
+  id: 'paged-experts',
+  title: 'Fitting DeepSeek V4.1 Flash on one H200 with Paged Experts',
+  subtitle:
+    'DeepSeek V4.1 Flash is a 475 GiB model, and an H200 has 140 GiB of memory. How Paged Experts lets us serve the full model from a single GPU, what it costs in speed, and what we changed to start it faster.',
+  date: '2026-12-14',
+  contentHtml: '',
+  substackUrl: '',
+  coverImage: '/writings/paged-experts/img/cover.gif',
+  readingMinutes: 11,
+};
+
+const NATIVE_POSTS: PostData[] = [PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
 
 /** Native and Substack posts together, newest first. */
 export async function getAllPosts(): Promise<PostData[]> {
