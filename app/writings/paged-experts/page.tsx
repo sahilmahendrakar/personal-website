@@ -17,7 +17,7 @@ const urbanist = Urbanist({ subsets: ['latin'], weight: ['400', '500', '600'], v
 
 // This page is the original. The Cerebellum blog's copy points its canonical link here.
 const URL = `https://www.sahilmahendrakar.com/writings/${post.id}`;
-const CEREBELLUM_URL = 'https://www.cerebellumlabs.ai/blog/paged-experts/';
+const CEREBELLUM_URL = 'https://www.cerebellumlabs.ai/blog/deepseek-paged-experts/';
 // The cover is animated; link previews get the titled card. www directly so crawlers skip the redirect.
 const SHARE_IMAGE = 'https://www.sahilmahendrakar.com/writings/paged-experts/img/card.png';
 
