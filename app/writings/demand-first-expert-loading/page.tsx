@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 
 const TOC = [
-  { id: 'full-load', label: 'A full load reads all experts before the first token' },
+  { id: 'full-load', label: 'A fresh load reads all experts before the first token' },
   { id: 'first-token', label: 'The first token needs only a fraction of the experts' },
   { id: 'host-cache', label: 'Host memory becomes a cache of the storage volume' },
   { id: 'loader', label: 'Additional loading optimizations' },
@@ -104,7 +104,7 @@ export default function DemandFirstExpertLoadingPost() {
             post we go over how it works and our results.
           </p>
 
-          <h2 id="full-load">A full load reads all experts before the first token</h2>
+          <h2 id="full-load">A fresh load reads all experts before the first token</h2>
           <p>
             A GPU server has three tiers of memory where a model’s weights can live, and each tier down is bigger and slower
             than the one above it. GPU memory, or HBM, sits right next to the chip. An H200 has 141 GB of it and reads it at up
