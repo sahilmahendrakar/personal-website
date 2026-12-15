@@ -96,7 +96,19 @@ export const PAGED_EXPERTS_POST: PostData = {
   readingMinutes: 11,
 };
 
-const NATIVE_POSTS: PostData[] = [PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
+export const DEMAND_FIRST_POST: PostData = {
+  id: 'demand-first-expert-loading',
+  title: 'Demand-First Expert Loading: Shortening cold starts for MoE models',
+  subtitle:
+    'A mixture-of-experts model reads a small share of its experts for each token. By prioritizing loading only the experts needed for the first token, we reduce time-to-first-token by a factor of 3 to 5.5.',
+  date: '2026-12-15',
+  contentHtml: '',
+  substackUrl: '',
+  coverImage: '/writings/demand-first-expert-loading/img/cover.gif',
+  readingMinutes: 6,
+};
+
+const NATIVE_POSTS: PostData[] = [DEMAND_FIRST_POST, PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
 
 /** Native and Substack posts together, newest first. */
 export async function getAllPosts(): Promise<PostData[]> {
