@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 8, Murmuration: a flock of birds at dusk that gathers into a name.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+:root { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+.hero {
+  position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; color: #1a1420;
+  background: linear-gradient(to bottom, #2a2f5b 0%, #5d4a7c 24%, #b9647a 46%, #ee8f63 66%, #f8bf76 84%, #fbdc9c 100%);
+}
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.top, .base { position: absolute; left: clamp(20px, 3.2vw, 44px); right: clamp(20px, 3.2vw, 44px); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 13.5px; }
+.top { top: clamp(18px, 3vw, 32px); color: #f4e9e4; }
+.base { bottom: clamp(20px, 3.4vw, 36px); align-items: flex-end; flex-wrap: wrap; }
+.base p { margin: 0; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.45; max-width: 30em; text-wrap: balance; font-weight: 500; }
+.base nav { display: flex; gap: 6px 20px; flex-wrap: wrap; font-weight: 500; }
+.base a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+main { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) clamp(20px, 3.2vw, 44px) 120px; display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 56px; }
+h2 { font: inherit; color: var(--mute); margin: 0 0 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: block; padding: 7px 0; transition: opacity .25s; }
+li b { font-weight: 400; display: block; text-wrap: pretty; }
+li span { color: var(--mute); display: block; text-wrap: pretty; }
+.inline a { display: flex; gap: 12px; justify-content: space-between; } .inline span { white-space: nowrap; }
+@media (hover: hover) { ul:hover a { opacity: .4; } ul:hover a:hover { opacity: 1; } }
+@media (max-width: 900px) { main { grid-template-columns: 1fr 1fr; } .w { grid-column: 1 / -1; } }
+@media (max-width: 600px) { main { grid-template-columns: 1fr; gap: 44px; } .top span + span { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <h1 class="sr">Sahil Mahendrakar</h1>
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="top"><span>Building in stealth</span><span>Move through the flock. Click to scatter it.</span></div>
+  <div class="base">
+    <p>I build small, fast speech models and tools for working alongside AI agents.</p>
+    <nav id="links"></nav>
+  </div>
+</header>
+
+<main>
+  <div class="w"><h2>Writing</h2><ul class="inline" id="writing"></ul></div>
+  <div><h2>Projects</h2><ul id="projects"></ul></div>
+  <div><h2>Research</h2><ul id="papers"></ul></div>
+</main>
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><b>${w.t}</b><span>${w.d}</span></a></li>`).join('') + `<li><a href="${S.allWriting}"><span>All writing &rarr;</span></a></li>`;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('links').innerHTML = S.links.map(l => `<a href="${l.u}" ${ext}>${l.n}</a>`).join('') + `<a href="${S.allWriting}">Writing</a>`;
+
+/* ---- Murmuration. A few thousand birds wheel across a dusk sky as one cloud, then settle,
+   each on its own point of the name, hold, and lift off again. ---- */
+const hero = $('hero'), cv = $('c'), g = cv.getContext('2d');
+let W, H, dpr, N, P, V, T, O, seed, nameReady = false;
+const rnd = (i, k) => { let n = Math.imul(i + 1, 374761393) ^ Math.imul(k + 7, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+
+function sampleName() {
+  // draw the name off screen and keep the points that land inside the letters
+  const o = document.createElement('canvas'); o.width = W; o.height = H; const c = o.getContext('2d');
+  const fs = Math.min(W * (W < 700 ? .155 : .148), H * .3);
+  c.font = `800 ${fs}px Geist, sans-serif`; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+  try { c.letterSpacing = (-fs * .055) + 'px'; } catch (e) {}
+  const x0 = Math.max(18, W * .032), y0 = H * .5;
+  c.fillText('Sahil', x0, y0 - fs * .06); c.fillText('Mahendrakar', x0, y0 + fs * .8);
+  const d = c.getImageData(0, 0, W, H).data, pts = [];
+  const step = Math.max(2, Math.round(Math.sqrt(W * H / 150000)));
+  for (let y = 0; y < H; y += step) for (let x = (y / step % 2) * (step / 2) | 0; x < W; x += step) if (d[(y * W + x) * 4 + 3] > 128) pts.push(x, y);
+  return pts;
+}
+
+function setup() {
+  dpr = Math.min(devicePixelRatio || 1, 2); W = hero.clientWidth; H = hero.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pts = sampleName(); N = Math.min(11000, Math.max(1400, pts.length / 2 | 0));
+  P = new Float32Array(N * 2); V = new Float32Array(N * 2); T = new Float32Array(N * 2); O = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const k = (Math.floor(i * (pts.length / 2) / N)) * 2;            // spread birds evenly over the letters
+    T[i * 2] = pts[k] + (rnd(i, 1) - .5) * 1.5; T[i * 2 + 1] = pts[k + 1] + (rnd(i, 2) - .5) * 1.5;
+    // each bird's seat in the cloud: a point in a soft disc, plus its own phase
+    const a = rnd(i, 3) * 6.283, r = Math.pow(rnd(i, 4), .8);
+    O[i * 3] = Math.cos(a) * r; O[i * 3 + 1] = Math.sin(a) * r; O[i * 3 + 2] = rnd(i, 5);
+    P[i * 2] = W * (.2 + rnd(i, 6) * 1.2) + W * .3; P[i * 2 + 1] = H * (-.3 + rnd(i, 7) * .5);
+  }
+  nameReady = true;
+}
+
+let mx = -999, my = -999, burst = 0, t0 = performance.now(), visible = true;
+const CYCLE = 21, FLY = 9.5, HOLD = 7.5;           // seconds: wheel, gather and hold, release
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible || !nameReady) return;
+  const t = (now - t0) / 1000, ph = t % CYCLE;
+  // gather: 0 while wheeling, 1 while the name holds
+  let gather = ph < FLY ? 0 : ph < FLY + 2.2 ? (ph - FLY) / 2.2 : ph < FLY + HOLD ? 1 : Math.max(0, 1 - (ph - FLY - HOLD) / 1.2);
+  gather = gather * gather * (3 - 2 * gather) * (1 - burst);
+  burst *= .985;
+  // the cloud: a centre on a wandering path, a shape that stretches, folds and turns
+  const cx = W * (.5 + .3 * Math.sin(t * .31) + .08 * Math.sin(t * .83)), cy = H * (.44 + .1 * Math.sin(t * .47 + 1) + .04 * Math.cos(t * 1.1));
+  const rot = t * .35 + Math.sin(t * .23) * 1.4, cr = Math.cos(rot), sr = Math.sin(rot);
+  const rx = Math.min(W, 1500) * (.3 + .1 * Math.sin(t * .52)), ry = H * (.2 + .07 * Math.cos(t * .44));
+  g.clearRect(0, 0, W, H); g.fillStyle = '#1a1420'; g.beginPath();
+  for (let i = 0; i < N; i++) {
+    const a = i * 2, o = i * 3, ox = O[o], oy = O[o + 1], ph2 = O[o + 2];
+    // flock seat: folded by a travelling wave so the cloud ripples like cloth
+    const fold = Math.sin(ox * 3.2 + t * 1.3 + ph2 * 1.6) * .42 + Math.sin(oy * 4.1 - t * .9 + ox * 2.) * .26;
+    const lx = ox * rx * (1 + fold * .5), ly = (oy + fold * .6) * ry;
+    const fx = cx + lx * cr - ly * sr, fy = cy + lx * sr + ly * cr;
+    const tx = fx + (T[a] - fx) * gather, ty = fy + (T[a + 1] - fy) * gather;
+    let x = P[a], y = P[a + 1], vx = V[a], vy = V[a + 1];
+    const k = .012 + ph2 * .016 + gather * .05;                      // each bird answers at its own pace
+    vx += (tx - x) * k; vy += (ty - y) * k;
+    const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+    if (d2 < 14400) { const f = (1 - d2 / 14400) * 2.6 / (Math.sqrt(d2) + 1); vx += dx * f; vy += dy * f; }
+    const damp = .9 - gather * .12; vx *= damp; vy *= damp;
+    x += vx; y += vy; P[a] = x; P[a + 1] = y; V[a] = vx; V[a + 1] = vy;
+    // a bird is a short stroke along its heading; it shrinks to a dot when perched
+    const sp = Math.sqrt(vx * vx + vy * vy), len = Math.min(5.5, 1.1 + sp * .9), ux = sp > .01 ? vx / sp : 1, uy = sp > .01 ? vy / sp : 0;
+    g.moveTo(x - ux * len, y - uy * len); g.lineTo(x + ux * len, y + uy * len);
+  }
+  g.strokeStyle = '#1a1420'; g.lineWidth = 1.5; g.lineCap = 'round'; g.stroke();
+}
+
+const start = () => { setup(); requestAnimationFrame(frame); };
+(document.fonts && document.fonts.load ? document.fonts.load('800 100px Geist').then(start, start) : start());
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(setup, 150); });
+new IntersectionObserver(e => visible = e[0].isIntersecting).observe(hero);
+hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, { passive: true });
+hero.addEventListener('pointerleave', () => { mx = my = -999; });
+hero.addEventListener('click', (e) => {
+  if (e.target.closest('a')) return; burst = 1;
+  for (let i = 0; i < N; i++) { const dx = P[i * 2] - mx, dy = P[i * 2 + 1] - my, d = Math.sqrt(dx * dx + dy * dy) + 20; V[i * 2] += dx / d * 26 * rnd(i, 9); V[i * 2 + 1] += dy / d * 26 * rnd(i, 10) - 4; }
+});
+const qp = parseFloat(new URLSearchParams(location.search).get('at')); if (!isNaN(qp)) t0 = performance.now() - qp * 1000;
+</script>
+</body>
+</html>

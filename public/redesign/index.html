@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Six quiet directions</title>
-<meta name="claude:search" content="A viewer for six minimal personal website redesign prototypes: Index, a type-only page; Plate, serif type beside one impressionist painting; Hours, a dithered sea horizon that follows the local time; Aviary, a field-guide plate of watercolour birds; Window, a giant name filled with a painting; and Folio, a book title page with a table of contents. Switch between them with the tabs at the top.">
+<title>Nine directions</title>
+<meta name="claude:search" content="A viewer for nine personal website redesign prototypes, six quiet and three loud: Index, a type-only page; Plate, serif type beside one impressionist painting; Hours, a dithered sea horizon that follows the local time; Aviary, a field-guide plate of watercolour birds; Window, a giant name filled with a painting; Folio, a book title page; then Wet Paint, Murmuration and Poster, which are bolder. Switch between them with the tabs at the top.">
 <style>
 @font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; display: flex; flex-direction: column; background: #111110; color: #ecece8; font: 400 13.5px/1.4 Geist, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .bar { display: flex; align-items: center; gap: 6px 22px; padding: 9px 16px; flex-wrap: wrap; }
+.tabs { flex-wrap: wrap; }
 .tabs { display: flex; gap: 2px; }
 .tabs button { font: inherit; color: #8a8a84; background: none; border: 0; padding: 6px 11px; border-radius: 6px; cursor: pointer; transition: color .2s, background .2s; }
 .tabs button:hover { color: #ecece8; }
@@ -39,6 +40,9 @@ const D = [
   { id: 'aviary', f: 'aviary.html', n: 'Aviary', t: 'A field-guide plate made from your own birds. Hover Paradee, Earlybird or Chickadee and the figure changes to match.' },
   { id: 'window', f: 'window.html', n: 'Window', t: 'Your name is the only image: heavy letters cut from the paper with a painting drifting behind. Click the name for another painting.' },
   { id: 'folio', f: 'folio.html', n: 'Folio', t: 'The site as a book: a framed title page with your chickadee as the printer\'s mark, then a table of contents.' },
+  { id: 'wet-paint', f: 'paint.html', n: 'Wet Paint', t: 'Loud. A full-screen painting that flows like oil that never dried. Move the cursor to drag the paint, click for another painting.' },
+  { id: 'murmuration', f: 'flock.html', n: 'Murmuration', t: 'Loud. Thousands of birds wheel across a dusk sky, then settle into your name and lift off again. They avoid the cursor; click to scatter them.' },
+  { id: 'poster', f: 'poster.html', n: 'Poster', t: 'Loud. One bold colour per visit and heavy type whose weight rides a wave like a level meter. Rows invert on hover.' },
 ];
 const tabs = document.getElementById('tabs'), view = document.getElementById('view'), note = document.getElementById('note'), open = document.getElementById('open');
 tabs.innerHTML = D.map((d, i) => `<button role="tab" data-id="${d.id}"><i>${i + 1}</i>${d.n}</button>`).join('');
@@ -50,7 +54,7 @@ function show(id) {
 }
 tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { try { location.hash = b.dataset.id; } catch (_) {} show(b.dataset.id); } });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
-addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '6') show(D[e.key - 1].id); });
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '9') show(D[e.key - 1].id); });
 show(location.hash.slice(1));
 </script>
 </body>
