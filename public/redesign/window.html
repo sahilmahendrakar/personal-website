@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 5, Window: the name is a window onto a painting.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; --line: #e3e0d6; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 3vw, 36px) clamp(20px, 3.2vw, 44px); }
+.top, .base { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; color: var(--mute); font-size: 13.5px; }
+.top b { font-weight: 400; color: var(--ink); }
+.base p { margin: 0; color: var(--ink); font-size: clamp(15px, 1.3vw, 18px); max-width: 30em; text-wrap: balance; line-height: 1.45; }
+.base nav { display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-end; }
+.base a:hover, .top a:hover { color: var(--ink); }
+
+/* the name: heavy letters cut out of the paper, a painting behind them */
+.name {
+  margin: 0; cursor: pointer; white-space: nowrap;
+  font: 800 15.3vw/0.84 Geist, sans-serif; letter-spacing: -0.065em; text-indent: -0.05em;
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: var(--art); background-size: 135% auto; background-position: var(--px, 50%) var(--py, 50%); background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  padding: .06em 0 .1em; user-select: none; -webkit-user-select: none;
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.name.on { opacity: 1; }
+.name.out { opacity: 0; transition-duration: .45s; }
+.name span { display: block; }
+.name:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+@media (max-width: 700px) {
+  .name { font-size: 14.3vw; }
+  .base { flex-direction: column; gap: 18px; } .base nav { justify-content: flex-start; }
+}
+
+main { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) clamp(20px, 3.2vw, 44px) 120px; display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 56px; }
+h2 { font: inherit; color: var(--mute); margin: 0 0 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: block; padding: 7px 0; transition: opacity .25s; }
+li b { font-weight: 400; display: block; text-wrap: pretty; }
+li span { color: var(--mute); display: block; text-wrap: pretty; }
+.inline a { display: flex; gap: 12px; justify-content: space-between; } .inline span { white-space: nowrap; }
+@media (hover: hover) { ul:hover a { opacity: .4; } ul:hover a:hover { opacity: 1; } }
+@media (max-width: 900px) { main { grid-template-columns: 1fr 1fr; } .w { grid-column: 1 / -1; } }
+@media (max-width: 600px) { main { grid-template-columns: 1fr; gap: 44px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"><b>Building in stealth</b><span id="cap"></span></div>
+  <h1 class="name" id="name" role="button" tabindex="0" title="Click for another painting"><span>Sahil</span><span>Mahendrakar</span></h1>
+  <div class="base">
+    <p>I build small, fast speech models and tools for working alongside AI agents.</p>
+    <nav id="links"></nav>
+  </div>
+</header>
+
+<main>
+  <div class="w"><h2>Writing</h2><ul class="inline" id="writing"></ul></div>
+  <div><h2>Projects</h2><ul id="projects"></ul></div>
+  <div><h2>Research</h2><ul id="papers"></ul></div>
+</main>
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><b>${w.t}</b><span>${w.d}</span></a></li>`).join('') + `<li><a href="${S.allWriting}"><span>All writing &rarr;</span></a></li>`;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('links').innerHTML = S.links.map(l => `<a href="${l.u}" ${ext}>${l.n}</a>`).join('') + `<a href="${S.allWriting}">Writing</a>`;
+
+const ART = [
+  { f: 'lilies',  c: 'Monet, Water Lilies, 1906', x: 50, y: 55 },
+  { f: 'parasol', c: 'Monet, Woman with a Parasol, 1875', x: 50, y: 26 },
+  { f: 'almond',  c: 'Van Gogh, Almond Blossom, 1890', x: 50, y: 50 },
+  { f: 'sunrise', c: 'Monet, Impression, Sunrise, 1872', x: 62, y: 38 },
+];
+const name = $('name'), cap = $('cap');
+const q = new URLSearchParams(location.search).get('art');
+let idx = Math.floor(Math.random() * ART.length);
+try { const last = +localStorage.getItem('window'); if (idx === last) idx = (idx + 1) % ART.length; } catch (e) {}
+if (q) idx = Math.max(0, ART.findIndex(a => a.f === q));
+function hang(i) {
+  const a = ART[i], im = new Image();
+  im.onload = () => { name.style.setProperty('--art', `url(img/art-${a.f}.jpg)`); cap.textContent = a.c; name.classList.remove('out'); name.classList.add('on'); };
+  im.src = `img/art-${a.f}.jpg`;
+  try { localStorage.setItem('window', i); } catch (e) {}
+}
+hang(idx);
+const next = () => { name.classList.add('out'); idx = (idx + 1) % ART.length; setTimeout(() => hang(idx), 450); };
+name.addEventListener('click', next);
+name.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+
+// the painting drifts slowly behind the letters and leans a little toward the cursor
+let mx = 0, my = 0, cx = 0, cy = 0;
+addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function drift(t) {
+  cx += (mx - cx) * .04; cy += (my - cy) * .04;
+  const s = still ? 0 : t / 1000;
+  name.style.setProperty('--px', (ART[idx].x + Math.sin(s / 19) * 14 + cx * 10).toFixed(2) + '%');
+  name.style.setProperty('--py', (ART[idx].y + Math.cos(s / 27) * 12 + cy * 10).toFixed(2) + '%');
+  requestAnimationFrame(drift);
+})(0);
+</script>
+</body>
+</html>

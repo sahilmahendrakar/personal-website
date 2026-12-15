@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three quiet directions</title>
-<meta name="claude:search" content="A viewer for three minimal personal website redesign prototypes: Index, a type-only page; Plate, quiet serif type beside one impressionist painting; and Hours, a dithered sea horizon that follows the local time of day. Switch between the three with the tabs at the top and browse each one as a live page.">
+<title>Six quiet directions</title>
+<meta name="claude:search" content="A viewer for six minimal personal website redesign prototypes: Index, a type-only page; Plate, serif type beside one impressionist painting; Hours, a dithered sea horizon that follows the local time; Aviary, a field-guide plate of watercolour birds; Window, a giant name filled with a painting; and Folio, a book title page with a table of contents. Switch between them with the tabs at the top.">
 <style>
 @font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
 * { box-sizing: border-box; }
@@ -36,6 +36,9 @@ const D = [
   { id: 'index', f: 'type.html', n: 'Index', t: 'Type only. One column, one typeface, everything on a single screen. Hover a row for a preview, hover "stealth" for the ninja.' },
   { id: 'plate', f: 'plate.html', n: 'Plate', t: 'Quiet type beside one painting. A different one hangs on each visit, arriving as a dithered print before the colour develops. Click it for the next.' },
   { id: 'hours', f: 'sky.html', n: 'Hours', t: 'A dithered horizon that keeps your local time, from dawn through night. Click the clock to visit other hours.' },
+  { id: 'aviary', f: 'aviary.html', n: 'Aviary', t: 'A field-guide plate made from your own birds. Hover Paradee, Earlybird or Chickadee and the figure changes to match.' },
+  { id: 'window', f: 'window.html', n: 'Window', t: 'Your name is the only image: heavy letters cut from the paper with a painting drifting behind. Click the name for another painting.' },
+  { id: 'folio', f: 'folio.html', n: 'Folio', t: 'The site as a book: a framed title page with your chickadee as the printer\'s mark, then a table of contents.' },
 ];
 const tabs = document.getElementById('tabs'), view = document.getElementById('view'), note = document.getElementById('note'), open = document.getElementById('open');
 tabs.innerHTML = D.map((d, i) => `<button role="tab" data-id="${d.id}"><i>${i + 1}</i>${d.n}</button>`).join('');
@@ -47,7 +50,7 @@ function show(id) {
 }
 tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { try { location.hash = b.dataset.id; } catch (_) {} show(b.dataset.id); } });
 addEventListener('hashchange', () => show(location.hash.slice(1)));
-addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') show(D[e.key - 1].id); });
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '6') show(D[e.key - 1].id); });
 show(location.hash.slice(1));
 </script>
 </body>
