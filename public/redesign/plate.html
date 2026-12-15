@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 2, Plate: quiet type beside one painting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f6f4ef; --ink: #22211e; --mute: #8a877e; --line: #e2dfd6; --serif: Newsreader, 'Iowan Old Style', Georgia, serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 14px/1.55 Geist, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+.page { display: grid; grid-template-columns: minmax(0, 1fr) min(43vw, 660px); gap: 24px; padding: 20px; min-height: 100vh; }
+
+/* the plate */
+.plate {
+  position: sticky; top: 20px; height: calc(100vh - 40px); height: calc(100dvh - 40px);
+  border-radius: 5px; overflow: hidden; background: #e9e6dd; cursor: pointer;
+  border: 0; padding: 0; display: block; width: 100%; color: inherit; font: inherit;
+}
+.plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 1; transition: opacity 2.4s cubic-bezier(.4,0,.2,1); }
+.plate.developed canvas { opacity: 0; }
+.plate.swap canvas { transition-duration: .45s; }
+.plate:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+.plate figcaption, .cap {
+  position: absolute; left: 16px; bottom: 13px; font-size: 12px; letter-spacing: .01em; color: #fff;
+  text-shadow: 0 0 12px rgba(0,0,0,.45), 0 1px 2px rgba(0,0,0,.35); opacity: 0; transition: opacity 1s ease 1.6s; text-align: left;
+}
+.plate.developed .cap { opacity: .92; }
+
+/* text */
+.text { padding: clamp(28px, 6vh, 60px) clamp(16px, 4.2vw, 64px) 72px; display: flex; flex-direction: column; }
+.inner { max-width: 600px; width: 100%; }
+.name { font-weight: 500; font-size: 15px; margin: 0; }
+.lede { font: 400 clamp(26px, 2.5vw, 35px)/1.22 var(--serif); letter-spacing: -0.012em; margin: clamp(56px, 12vh, 120px) 0 0; text-wrap: balance; font-optical-sizing: auto; }
+.sub { margin: 22px 0 0; color: var(--mute); font-size: 15px; line-height: 1.6; max-width: 460px; text-wrap: pretty; }
+.sub b { font-weight: 400; color: var(--ink); }
+
+h2 { font: 500 11.5px/1 Geist, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--mute); margin: 0 0 14px; }
+section { margin-top: 64px; }
+
+.posts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.posts a { display: flex; align-items: baseline; gap: 20px; padding: 13px 0 12px; border-bottom: 1px solid var(--line); transition: padding .35s cubic-bezier(.2,.7,.2,1), opacity .25s; }
+.posts .t { flex: 1; font: 400 19px/1.3 var(--serif); letter-spacing: -0.005em; text-wrap: pretty; }
+.posts .m { color: var(--mute); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (hover: hover) {
+  .posts:hover a, .grid:hover a { opacity: .45; }
+  .posts:hover a:hover, .grid:hover a:hover { opacity: 1; }
+  .posts a:hover { padding-left: 10px; }
+}
+.all { display: inline-block; margin-top: 14px; color: var(--mute); font-size: 13px; transition: color .2s; }
+.all:hover { color: var(--ink); }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; list-style: none; padding: 0; margin: 0; }
+.grid a { display: block; transition: opacity .25s; }
+.grid b { display: block; font: 400 19px/1.3 var(--serif); }
+.grid span { display: block; color: var(--mute); font-size: 13.5px; margin-top: 2px; text-wrap: pretty; }
+.grid .y { font: 400 12.5px Geist, sans-serif; color: var(--mute); margin-left: 8px; font-variant-numeric: tabular-nums; }
+
+.foot { margin-top: 72px; display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--mute); font-size: 13.5px; }
+.foot a { transition: color .2s; }
+.foot a:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { opacity: 0; transform: translateY(8px); animation: rise .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 90ms + 100ms); }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+}
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: 1fr; padding: 12px; gap: 0; }
+  .plate { position: relative; top: 0; height: 58vh; order: -1; }
+  .text { padding: 28px 10px 64px; }
+  .lede { margin-top: 44px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="text">
+    <div class="inner">
+      <p class="name rise" style="--i:0">Sahil Mahendrakar</p>
+      <h1 class="lede rise" style="--i:1">I build small, fast speech models and tools for working alongside AI agents.</h1>
+      <p class="sub rise" style="--i:2"><b>Building in stealth.</b> Before that, agentic AI at AWS, co-founder of IronMill, and Columbia &rsquo;24.</p>
+
+      <section class="rise" style="--i:3"><h2>Writing</h2><ul class="posts" id="writing"></ul><a class="all" id="all">All writing &rarr;</a></section>
+      <section class="rise" style="--i:4"><h2>Projects</h2><ul class="grid" id="projects"></ul></section>
+      <section class="rise" style="--i:5"><h2>Research</h2><ul class="grid" id="papers"></ul></section>
+      <nav class="foot rise" style="--i:6" id="links"></nav>
+    </div>
+  </div>
+
+  <button class="plate" id="plate" aria-label="Show another painting">
+    <img id="art" alt="">
+    <canvas id="ink"></canvas>
+    <span class="cap" id="cap"></span>
+  </button>
+</div>
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id);
+const ext = 'target="_blank" rel="noopener"';
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><span class="t">${w.t}</span><span class="m">${w.d}</span></a></li>`).join('');
+$('all').href = S.allWriting;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${p.d[0].toUpperCase() + p.d.slice(1)}</span></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}<i class="y" style="font-style:normal">${p.y}</i></b><span>${p.d[0].toUpperCase() + p.d.slice(1)}</span></a></li>`).join('');
+$('links').innerHTML = S.links.map(l => `<a href="${l.u}" ${ext}>${l.n}</a>`).join('') + `<a href="mailto:sahil.mahendrakar@gmail.com">sahil.mahendrakar@gmail.com</a>`;
+
+// ---- the plate: each visit hangs a different painting. It arrives as a one-ink
+// print (error-diffusion dither, one dot per pixel) and the colour develops in.
+const ART = [
+  { f: 'magpie',  c: 'Claude Monet, The Magpie, 1868–69',          x: .20, y: .5 },
+  { f: 'parasol', c: 'Claude Monet, Woman with a Parasol, 1875',   x: .5,  y: .3 },
+  { f: 'almond',  c: 'Vincent van Gogh, Almond Blossom, 1890',     x: .42, y: .5 },
+  { f: 'sunrise', c: 'Claude Monet, Impression, Sunrise, 1872',    x: .68, y: .5 },
+  { f: 'lilies',  c: 'Claude Monet, Water Lilies, 1906',           x: .5,  y: .5 },
+];
+const plate = $('plate'), art = $('art'), cv = $('ink'), cap = $('cap');
+const q = new URLSearchParams(location.search).get('art');
+let idx = Math.floor(Math.random() * ART.length);
+try { const last = +localStorage.getItem('plate'); if (!isNaN(last) && ART.length > 1 && idx === last) idx = (idx + 1) % ART.length; } catch (e) {}
+if (q) idx = Math.max(0, ART.findIndex(a => a.f === q));
+
+function dither(img, a) {
+  const w = plate.clientWidth, h = plate.clientHeight;
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  // cover-crop around the painting's focal point, same as the <img> beneath
+  const s = Math.max(w / img.naturalWidth, h / img.naturalHeight), sw = w / s, sh = h / s;
+  const sx = (img.naturalWidth - sw) * a.x, sy = (img.naturalHeight - sh) * a.y;
+  g.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  const im = g.getImageData(0, 0, w, h), d = im.data, L = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < L.length; i++, j += 4) L[i] = (d[j] * .299 + d[j + 1] * .587 + d[j + 2] * .114) / 255;
+  // stretch the tones a little so the print has real darks and clear paper
+  let lo = 1, hi = 0; for (let i = 0; i < L.length; i += 7) { if (L[i] < lo) lo = L[i]; if (L[i] > hi) hi = L[i]; }
+  const k = 1 / Math.max(.2, hi - lo);
+  for (let i = 0; i < L.length; i++) { let v = (L[i] - lo) * k; L[i] = .08 + .9 * (v * v * (3 - 2 * v)); }
+  const P = [246, 244, 239], I = [43, 41, 38];
+  for (let y = 0; y < h; y++) {
+    const rev = y & 1;                      // serpentine scan, Stucki kernel
+    for (let n = 0; n < w; n++) {
+      const x = rev ? w - 1 - n : n, i = y * w + x, v = L[i], on = v > .5, e = (v - (on ? 1 : 0)) / 42, dx = rev ? -1 : 1;
+      const c = on ? P : I, j = i * 4; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
+      const x1 = x + dx, x2 = x + 2 * dx, xm1 = x - dx, xm2 = x - 2 * dx;
+      if (x1 >= 0 && x1 < w) L[i + dx] += e * 8;
+      if (x2 >= 0 && x2 < w) L[i + 2 * dx] += e * 4;
+      if (y + 1 < h) { const r = i + w;
+        L[r] += e * 8;
+        if (x1 >= 0 && x1 < w) L[r + dx] += e * 4; if (x2 >= 0 && x2 < w) L[r + 2 * dx] += e * 2;
+        if (xm1 >= 0 && xm1 < w) L[r - dx] += e * 4; if (xm2 >= 0 && xm2 < w) L[r - 2 * dx] += e * 2; }
+      if (y + 2 < h) { const r = i + 2 * w;
+        L[r] += e * 4;
+        if (x1 >= 0 && x1 < w) L[r + dx] += e * 2; if (x2 >= 0 && x2 < w) L[r + 2 * dx] += e;
+        if (xm1 >= 0 && xm1 < w) L[r - dx] += e * 2; if (xm2 >= 0 && xm2 < w) L[r - 2 * dx] += e; }
+    }
+  }
+  g.putImageData(im, 0, 0);
+}
+
+let busy = false;
+function hang(i, first) {
+  if (busy) return; busy = true;
+  const a = ART[i], img = new Image();
+  img.onload = () => {
+    plate.classList.add('swap');
+    dither(img, a);
+    plate.classList.remove('developed');            // ink print covers the old painting
+    setTimeout(() => {
+      art.src = img.src; art.style.objectPosition = `${a.x * 100}% ${a.y * 100}%`; cap.textContent = a.c;
+      plate.classList.remove('swap');
+      setTimeout(() => { plate.classList.add('developed'); busy = false; }, first ? 700 : 350);
+    }, first ? 0 : 480);
+  };
+  img.src = `img/art-${a.f}.jpg`;
+  try { localStorage.setItem('plate', i); } catch (e) {}
+}
+hang(idx, true);
+plate.addEventListener('click', () => { if (!busy) { idx = (idx + 1) % ART.length; hang(idx); } });
+</script>
+</body>
+</html>

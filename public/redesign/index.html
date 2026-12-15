@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three quiet directions</title>
+<meta name="claude:search" content="A viewer for three minimal personal website redesign prototypes: Index, a type-only page; Plate, quiet serif type beside one impressionist painting; and Hours, a dithered sea horizon that follows the local time of day. Switch between the three with the tabs at the top and browse each one as a live page.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: #111110; color: #ecece8; font: 400 13.5px/1.4 Geist, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.bar { display: flex; align-items: center; gap: 6px 22px; padding: 9px 16px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 2px; }
+.tabs button { font: inherit; color: #8a8a84; background: none; border: 0; padding: 6px 11px; border-radius: 6px; cursor: pointer; transition: color .2s, background .2s; }
+.tabs button:hover { color: #ecece8; }
+.tabs button[aria-selected="true"] { color: #ecece8; background: #262624; }
+.tabs button:focus-visible { outline: 1px solid #ecece8; }
+.tabs i { font-style: normal; opacity: .55; margin-right: 7px; font-variant-numeric: tabular-nums; }
+.note { color: #8a8a84; flex: 1; min-width: 200px; text-wrap: pretty; }
+.open { color: #8a8a84; text-decoration: none; white-space: nowrap; }
+.open:hover { color: #ecece8; }
+iframe { flex: 1; width: 100%; border: 0; background: #f7f6f2; display: block; }
+@media (max-width: 640px) { .note { flex-basis: 100%; order: 3; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <span class="note" id="note"></span>
+  <a class="open" id="open" target="_blank" rel="noopener">Open alone &nearr;</a>
+</div>
+<iframe id="view" title="Prototype"></iframe>
+<script>
+const D = [
+  { id: 'index', f: 'type.html', n: 'Index', t: 'Type only. One column, one typeface, everything on a single screen. Hover a row for a preview, hover "stealth" for the ninja.' },
+  { id: 'plate', f: 'plate.html', n: 'Plate', t: 'Quiet type beside one painting. A different one hangs on each visit, arriving as a dithered print before the colour develops. Click it for the next.' },
+  { id: 'hours', f: 'sky.html', n: 'Hours', t: 'A dithered horizon that keeps your local time, from dawn through night. Click the clock to visit other hours.' },
+];
+const tabs = document.getElementById('tabs'), view = document.getElementById('view'), note = document.getElementById('note'), open = document.getElementById('open');
+tabs.innerHTML = D.map((d, i) => `<button role="tab" data-id="${d.id}"><i>${i + 1}</i>${d.n}</button>`).join('');
+function show(id) {
+  const d = D.find(x => x.id === id) || D[0];
+  tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.id === d.id));
+  if (!view.src.endsWith(d.f)) view.src = d.f;
+  note.textContent = d.t; open.href = d.f;
+}
+tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { try { location.hash = b.dataset.id; } catch (_) {} show(b.dataset.id); } });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+addEventListener('keydown', (e) => { if (e.key >= '1' && e.key <= '3') show(D[e.key - 1].id); });
+show(location.hash.slice(1));
+</script>
+</body>
+</html>

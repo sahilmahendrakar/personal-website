@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 3, Hours: a quiet horizon that keeps your local time.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f7f6f2; --ink: #1b1b19; --mute: #8b8a84; --line: #e6e4dd; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+/* hero */
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: #26324f; color: #f6f2e9; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; opacity: 0; transition: opacity 1.6s ease; }
+.hero.ready canvas { opacity: 1; }
+.clock {
+  position: absolute; top: 22px; right: 26px; font: inherit; font-size: 13px; color: inherit; background: none; border: 0; padding: 6px 8px; margin: -6px -8px;
+  cursor: pointer; opacity: .82; font-variant-numeric: tabular-nums; transition: opacity .2s; border-radius: 4px;
+}
+.clock:hover { opacity: 1; }
+.clock:focus-visible, .icons a:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+.title { position: absolute; left: clamp(22px, 4.4vw, 64px); right: clamp(22px, 4.4vw, 64px); bottom: clamp(26px, 5.5vh, 56px); display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; }
+.title h1 { font-weight: 500; font-size: clamp(40px, 6.1vw, 92px); line-height: .98; letter-spacing: -0.045em; margin: 0 0 0 -0.04em; }
+.title p { margin: clamp(12px, 1.6vw, 20px) 0 0; font-size: clamp(15px, 1.25vw, 17px); opacity: .86; max-width: 34em; text-wrap: balance; }
+.icons { display: flex; gap: 20px; padding-bottom: 5px; }
+.icons a { opacity: .8; transition: opacity .2s, transform .3s cubic-bezier(.2,.7,.2,1); display: block; }
+.icons a:hover { opacity: 1; transform: translateY(-2px); }
+.icons svg { width: 19px; height: 19px; display: block; fill: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .title > *, .clock { opacity: 0; animation: in 1.4s cubic-bezier(.2,.7,.2,1) .5s forwards; }
+  .title > :last-child { animation-delay: .75s; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .clock { animation-name: inq; } @keyframes inq { to { opacity: .82; } }
+}
+
+/* below the fold */
+main { max-width: 1180px; margin: 0 auto; padding: clamp(64px, 11vh, 120px) clamp(22px, 4.4vw, 64px) 120px; display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 56px 56px; }
+h2 { font: inherit; color: var(--mute); margin: 0 0 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: block; padding: 7px 0; transition: opacity .25s; }
+li b { font-weight: 400; display: block; text-wrap: pretty; }
+li span { color: var(--mute); display: block; text-wrap: pretty; }
+@media (hover: hover) { ul:hover a { opacity: .4; } ul:hover a:hover { opacity: 1; } }
+.col + .col { }
+.stack > * + * { margin-top: 48px; }
+.inline a { display: flex; gap: 12px; justify-content: space-between; }
+.inline span { white-space: nowrap; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr 1fr; } .w { grid-column: 1 / -1; } }
+@media (max-width: 600px) { main { grid-template-columns: 1fr; gap: 44px; } .icons { gap: 22px; } }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <button class="clock" id="clock" title="Click to visit another hour"></button>
+  <div class="title">
+    <div>
+      <h1>Sahil Mahendrakar</h1>
+      <p>Small, fast speech models and tools for working alongside AI agents.</p>
+    </div>
+    <nav class="icons" aria-label="Elsewhere">
+      <a href="https://github.com/sahilmahendrakar" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a href="https://www.linkedin.com/in/sahil-mahendrakar/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+      <a href="https://x.com/sahilmdkr" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a href="https://sahilmahendrakar.substack.com" target="_blank" rel="noopener" aria-label="Substack"><svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg></a>
+      <a href="https://sahilmahendrakar.com/writings" aria-label="Writings"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="col w"><h2>Writing</h2><ul class="inline" id="writing"></ul></div>
+  <div class="col"><h2>Projects</h2><ul id="projects"></ul></div>
+  <div class="col stack">
+    <div><h2>Research</h2><ul id="papers"></ul></div>
+    <div><h2>Now</h2><ul><li><a><b>Building in stealth</b><span>Before that, agentic AI at AWS, co-founder of IronMill, Columbia &rsquo;24</span></a></li></ul></div>
+  </div>
+</main>
+
+<script src="content.js"></script>
+<script src="bluenoise.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', cap = (s) => s[0].toUpperCase() + s.slice(1);
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><b>${w.t}</b><span>${w.d}</span></a></li>`).join('') +
+  `<li><a href="${S.allWriting}"><span>All writing &rarr;</span></a></li>`;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${cap(p.d)}</span></a></li>`).join('');
+$('papers').innerHTML = S.papers.slice(0, 2).map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${cap(p.d)}</span></a></li>`).join('') +
+  `<li><a href="${S.papers[2].u}" ${ext}><b>Two patents</b><span>Zero-knowledge proofs, filesystem encryption</span></a></li>`;
+
+/* ---- The horizon. One scalar field (sky height, cloud, glow; sea depth, ripple, reflection)
+   is dithered against blue noise into a handful of inks, one dot per pixel. The inks are the
+   hour: they follow the visitor's own clock from night through dawn, day, sunset and dusk. ---- */
+const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const KEYS = [ // hour, sky (zenith to horizon, then the lit highlight), sea (glint, horizon water to deep)
+  [0,    ['#141a2e', '#1c2640', '#2a3858', '#415074', '#8792b0'], ['#8792b0', '#27324e', '#1a2340', '#121930']],
+  [4.6,  ['#141a2e', '#1c2640', '#2a3858', '#415074', '#8792b0'], ['#8792b0', '#27324e', '#1a2340', '#121930']],
+  [6.2,  ['#414e73', '#7f819e', '#cfa59b', '#efcca6', '#f8e4c4'], ['#f5dcba', '#8b889f', '#5b6383', '#3f4969']],
+  [8.5,  ['#7c9fc0', '#a1bcd3', '#c8d7df', '#e6e3d7', '#f6f1e6'], ['#f3efe4', '#9bb3c5', '#7193ae', '#557797']],
+  [13,   ['#7199c1', '#97b7d4', '#c1d5e2', '#e1e7e4', '#f5f5ef'], ['#f1f3ed', '#8eadc6', '#678fb0', '#4c7397']],
+  [16.6, ['#7396b9', '#a3b6c8', '#d6cdbf', '#eed7ae', '#f9ead0'], ['#f6e6c6', '#9aa9b8', '#6e88a4', '#4f6a8a']],
+  [18.4, ['#5a6b93', '#9d93a8', '#dba98f', '#f1c48c', '#fae2b4'], ['#f7d5a2', '#96869a', '#5f6384', '#3f4568']],
+  [19.4, ['#353f68', '#7a6690', '#cf8a80', '#eeae7c', '#f8d3a0'], ['#f3bf8e', '#866b88', '#4f4c74', '#33365a']],
+  [20.6, ['#1e2644', '#353c64', '#645a82', '#9d7286', '#cf9c94'], ['#c29494', '#3c4165', '#262c4c', '#181d36']],
+  [21.8, ['#141a2e', '#1c2640', '#2a3858', '#415074', '#8792b0'], ['#8792b0', '#27324e', '#1a2340', '#121930']],
+  [24,   ['#141a2e', '#1c2640', '#2a3858', '#415074', '#8792b0'], ['#8792b0', '#27324e', '#1a2340', '#121930']],
+].map(k => [k[0], k[1].map(hex), k[2].map(hex)]);
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+function inks(hour) {
+  let i = 0; while (i < KEYS.length - 2 && hour >= KEYS[i + 1][0]) i++;
+  const a = KEYS[i], b = KEYS[i + 1]; let t = (hour - a[0]) / (b[0] - a[0]); t = t * t * (3 - 2 * t);
+  return { sky: a[1].map((c, j) => mix(c, b[1][j], t)), sea: a[2].map((c, j) => mix(c, b[2][j], t)) };
+}
+// spread control colours into N evenly spaced inks, packed for a Uint32 image buffer
+function ramp(ctrl, n) {
+  const out = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = i / (n - 1) * (ctrl.length - 1), k = Math.min(ctrl.length - 2, p | 0), c = mix(ctrl[k], ctrl[k + 1], p - k);
+    out[i] = 0xff000000 | (Math.round(c[2]) << 16) | (Math.round(c[1]) << 8) | Math.round(c[0]);
+  }
+  return out;
+}
+
+const BN = Uint8Array.from(atob(window.BLUE64), c => c.charCodeAt(0));
+const hero = $('hero'), cv = $('sky'), g = cv.getContext('2d');
+const HOR = .63, CELL = 6, CY = 3, NSKY = 9, NSEA = 6;
+let W, H, dot, gw, gh, field, rowA, img, buf, stars;
+
+// smooth value noise
+const hash = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+function noise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 9.2, y * 2.1 + 3.7) * .3 + noise(x * 4.3 + 1.3, y * 4.3 + 7.1) * .15;
+
+function size() {
+  const cw = hero.clientWidth, ch = hero.clientHeight;
+  dot = cw * ch > 1.7e6 ? 2 : 1;                 // one dot per pixel; two on very large screens
+  W = Math.ceil(cw / dot); H = Math.ceil(ch / dot);
+  cv.width = W; cv.height = H;
+  gw = Math.ceil(W / CELL) + 2; gh = Math.ceil(H / CY) + 2;
+  field = new Float32Array(gw * gh); rowA = new Float32Array(gw);
+  img = g.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
+  stars = []; for (let i = 0; i < W * H * HOR / 5200; i++) stars.push([hash(i, 11) * W | 0, Math.pow(hash(i, 23), 1.4) * H * HOR * .92 | 0, hash(i, 37)]);
+}
+
+let preview = null, mx = -1, my = -1, last = 0;
+const hourNow = () => { if (preview !== null) return preview; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+
+function draw(now) {
+  const time = now / 1000, hour = hourNow(), pal = inks(hour), sky = ramp(pal.sky, NSKY), sea = ramp(pal.sea, NSEA);
+  const horY = H * HOR, day = hour > 5.6 && hour < 20.4, night = hour < 5.2 || hour > 21 ? 1 : hour < 6.2 ? (6.2 - hour) : hour > 20 ? (hour - 20) : 0;
+  // the light: sun by day on a low arc, a small moon at night
+  const alt = day ? Math.sin(Math.PI * (hour - 5.6) / 14.8) : .62;
+  const lx = W * (day ? .2 + .6 * (hour - 5.6) / 14.8 : .74), ly = horY * (1 - (day ? .04 + alt * .8 : alt));
+  const low = day ? Math.pow(1 - alt, 3) : 0;                       // 1 when the sun sits on the horizon
+  const R = Math.max(9, Math.min(W, H) * (day ? .028 + low * .012 : .017));
+  const halo = R * (day ? 5 + low * 7 : 4), glowAmt = day ? .2 + low * .34 : .16;
+  const cloudAmt = .34 - night * .2, drift = time * .012;
+
+  for (let j = 0; j < gh; j++) {
+    const y = (j - .5) * CY, o = j * gw;
+    if (y < horY) {
+      const v = y / horY, base = Math.pow(v, 1.25) * .74;           // zenith 0, horizon .74
+      for (let i = 0; i < gw; i++) {
+        const x = (i - .5) * CELL;
+        // clouds: long soft bands, denser toward the horizon
+        let c = fbm(x / (W * .32) + drift, y / (horY * .16) + drift * .3) - .46; c = c > 0 ? Math.min(1, c * 3.2) : 0;
+        const dx = x - lx, dy = y - ly, d = Math.sqrt(dx * dx + dy * dy);
+        const gl = Math.exp(-(d * d) / (halo * halo));
+        field[o + i] = base + c * cloudAmt * (.35 + v * .65) * (1 - gl * .6) + gl * glowAmt;
+      }
+    } else {
+      const u = (y - horY) / (H - horY);
+      for (let i = 0; i < gw; i++) {
+        const x = (i - .5) * CELL;
+        // water: flat, wide ripples that tighten toward the horizon; still and solid by the bottom
+        const sq = 1 + u * 5, rip = noise(x / (70 * sq) + time * .07, y / (3.2 + u * 16) - time * .16) * .7 + noise(x / (230 * sq) - time * .03, y / (9 + u * 30)) * .3 - .5;
+        const dx = Math.abs(x - lx) / (R * (1.1 + u * 5)), refl = Math.exp(-dx * dx) * (1 - u * .9) * (day ? .25 + low * .75 : .4);
+        let t = .3 + u * .95 + rip * .42 * (1 - u) * (1 - u) - refl * (.3 + rip * 1.1);
+        if (mx >= 0) { const ex = (x - mx) / 150, ey = (y - my) / 60, e = Math.exp(-ex * ex - ey * ey); t -= e * (.1 + rip * .5); }
+        field[o + i] = t;
+      }
+    }
+  }
+
+  // upsample the field and dither it into inks
+  const hy = Math.round(horY), sMax = NSKY - 1, wMax = NSEA - 1;
+  for (let y = 0; y < H; y++) {
+    const fy = y / CY + .5, j = fy | 0, ty = fy - j, o0 = j * gw, o1 = o0 + gw, isSky = y < hy;
+    for (let i = 0; i < gw; i++) rowA[i] = field[o0 + i] + (field[o1 + i] - field[o0 + i]) * ty;
+    const lut = isSky ? sky : sea, n = isSky ? sMax : wMax, bn = (y & 63) << 6; let p = y * W;
+    for (let x = 0; x < W; x++, p++) {
+      const fx = x / CELL + .5, i = fx | 0, v = rowA[i] + (rowA[i + 1] - rowA[i]) * (fx - i);
+      let k = (v * n + BN[bn | (x & 63)] / 256) | 0; if (k < 0) k = 0; else if (k > n) k = n;
+      buf[p] = lut[k];
+    }
+  }
+  // the sun or moon: a clean disc with a dithered edge
+  const hl = sky[NSKY - 1], x0 = Math.max(0, Math.floor(lx - R - 3)), x1 = Math.min(W - 1, Math.ceil(lx + R + 3));
+  for (let y = Math.max(0, Math.floor(ly - R - 3)); y <= Math.min(hy - 1, Math.ceil(ly + R + 3)); y++)
+    for (let x = x0; x <= x1; x++) {
+      const d = Math.hypot(x + .5 - lx, y + .5 - ly) - R;
+      if (d < 0 || (d < 2.5 && BN[((y & 63) << 6) | (x & 63)] / 256 > d / 2.5)) buf[y * W + x] = hl;
+    }
+  // a few stars
+  if (night > 0) for (const s of stars) {
+    const tw = .5 + .5 * Math.sin(time * (.4 + s[2]) + s[2] * 40);
+    if (s[2] * night * (.55 + .45 * tw) > .3) buf[s[1] * W + s[0]] = sky[NSKY - 1 - (s[2] < .85 ? 2 : 0)];
+  }
+  g.putImageData(img, 0, 0);
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let visible = true;
+function loop(now) {
+  if (visible && now - last > 95) { last = now; draw(now); }
+  requestAnimationFrame(loop);
+}
+size(); draw(0); hero.classList.add('ready');
+if (!reduce) requestAnimationFrame(loop); else setInterval(() => draw(performance.now()), 60000);
+new IntersectionObserver(e => visible = e[0].isIntersecting).observe(hero);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); draw(performance.now()); }, 120); });
+hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); mx = (e.clientX - r.left) / dot; my = (e.clientY - r.top) / dot; }, { passive: true });
+hero.addEventListener('pointerleave', () => { mx = my = -1; });
+
+// the clock: shows the hour being painted; click to visit other hours, ending back at now
+const clock = $('clock'), TOUR = [null, 6.3, 9.5, 13, 18.5, 19.45, 20.6, 23.5];
+let tour = 0;
+const fmt = (h) => { const hh = Math.floor(h) % 24, m = Math.floor((h % 1) * 60); return `${((hh + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${hh < 12 ? 'am' : 'pm'}`; };
+const tick = () => { clock.textContent = fmt(hourNow()); };
+clock.addEventListener('click', () => { tour = (tour + 1) % TOUR.length; preview = TOUR[tour]; tick(); draw(performance.now()); });
+const qh = parseFloat(new URLSearchParams(location.search).get('h')); if (!isNaN(qh)) { preview = qh; draw(0); }
+tick(); setInterval(tick, 10000);
+</script>
+</body>
+</html>
