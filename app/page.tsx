@@ -27,7 +27,7 @@ export default async function Home() {
         <div />
         <PaintedName lines={['Sahil', 'Mahendrakar']} />
         <div className={styles.base}>
-          <p>Building in AI infra, post-training, and alternative learning algorithms</p>
+          <p>Building in AI infra, post-training, and custom models</p>
           <div className={styles.icons}>
             <Connections />
           </div>
