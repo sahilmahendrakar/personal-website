@@ -52,8 +52,7 @@ li b { font-weight: 500; display: block; text-wrap: pretty; line-height: 1.4; }
 li span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; }
 li img { display: block; object-fit: cover; background: var(--line); box-shadow: 0 0 0 1px rgba(29,28,26,.08); }
 section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24px; align-items: start; }
-.cap { color: var(--mute); margin-top: 2px; display: block; }
-@media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); gap: 14px; } .cap { display: none; } }
+@media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 
 /* A. Rail: one scrolling row per section */
 [data-v=rail] ul.pic { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 1px; margin-right: calc(-1 * clamp(20px, 3.2vw, 44px)); padding-right: 80px;
@@ -66,33 +65,19 @@ section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24p
 [data-v=rail] li span { font-size: 13.5px; }
 [data-v=rail] #projects span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-/* B. Rows: dense list, a small thumbnail on each line.  C. Hover: text only, image follows the cursor */
-[data-v=rows] main, [data-v=hover] main { grid-template-columns: 1.25fr 1fr 1fr; gap: 48px; max-width: 1240px; }
-[data-v=rows] section, [data-v=hover] section { display: block; }
-[data-v=rows] h2, [data-v=hover] h2 { margin-bottom: 12px; } [data-v=rows] .cap, [data-v=hover] .cap { display: none; }
-[data-v=rows] li a, [data-v=hover] li a { display: flex; gap: 14px; align-items: center; padding: 7px 0; }
-[data-v=rows] li img, [data-v=hover] li img { flex: 0 0 64px; width: 64px; height: 40px; border-radius: 4px; }
-[data-v=rows] li div, [data-v=hover] li div { min-width: 0; }
-[data-v=rows] li b, [data-v=hover] li b { font-weight: 400; }
-@media (hover: hover) { [data-v=hover] li img { display: none; } }
-#peek { position: fixed; left: 0; top: 0; width: 300px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 5; box-shadow: 0 0 0 1px rgba(29,28,26,.08), 0 18px 40px -18px rgba(29,28,26,.35); background: var(--line); }
-#peek.on { opacity: 1; }
-@media (max-width: 900px) { [data-v=rows] main, [data-v=hover] main { grid-template-columns: 1fr 1fr; } [data-v=rows] section:first-child, [data-v=hover] section:first-child { grid-column: 1 / -1; } }
-@media (max-width: 600px) { [data-v=rows] main, [data-v=hover] main { grid-template-columns: 1fr; gap: 40px; } }
+/* B. Rows: dense list, a small thumbnail on each line */
+[data-v=rows] main { grid-template-columns: 1.25fr 1fr 1fr; gap: 48px; max-width: 1240px; }
+[data-v=rows] section{ display: block; }
+[data-v=rows] h2{ margin-bottom: 12px; }
+[data-v=rows] li a{ display: flex; gap: 14px; align-items: center; padding: 7px 0; }
+[data-v=rows] li img{ flex: 0 0 64px; width: 64px; height: 40px; border-radius: 4px; }
+[data-v=rows] li div{ min-width: 0; }
+[data-v=rows] li b{ font-weight: 400; }
+@media (max-width: 900px) { [data-v=rows] main { grid-template-columns: 1fr 1fr; } [data-v=rows] section:first-child{ grid-column: 1 / -1; } }
+@media (max-width: 600px) { [data-v=rows] main { grid-template-columns: 1fr; gap: 40px; } }
 
-/* D. Sheet: a contact sheet, one strip of frames per section, title in the margin */
-[data-v=sheet] ul.pic { display: flex; gap: 8px; }
-[data-v=sheet] ul.pic li { flex: 1 1 0; min-width: 0; }
-[data-v=sheet] li img { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; }
-[data-v=sheet] ul.pic li div { display: none; }
-[data-g=frames] .cap { color: var(--ink); text-wrap: pretty; line-height: 1.4; }
-[data-g=frames] .cap i { font-style: normal; color: var(--mute); display: block; }
-@media (max-width: 760px) { [data-g=frames] ul.pic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } [data-g=frames] #projects { grid-template-columns: repeat(4, 1fr); }
-  [data-g=frames] ul.pic li div { display: block; margin-top: 6px; } [data-g=frames] li b { font-size: 12px; line-height: 1.3; font-weight: 400; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } [data-g=frames] ul.pic li span { display: none; } }
-
-/* E. Ledger: one line per item, a thumbnail the size of a word */
+/* C. Ledger: one line per item, a thumbnail the size of a word */
 [data-v=ledger] main { max-width: 1120px; gap: 36px; }
-[data-v=ledger] .cap { display: none; }
 [data-v=ledger] li a { display: flex; gap: 14px; align-items: center; padding: 4px 0; }
 [data-v=ledger] li img { flex: 0 0 34px; width: 34px; height: 22px; border-radius: 3px; }
 [data-v=ledger] li div { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; }
@@ -102,35 +87,9 @@ section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24p
 [data-v=ledger] .list { display: block; } [data-v=ledger] .list a { display: flex; gap: 10px; padding: 4px 0 4px 48px; align-items: baseline; }
 @media (max-width: 760px) { [data-v=ledger] .list a { padding-left: 0; } [data-v=ledger] #writing b { white-space: normal; } }
 
-/* F. Feature: the newest item gets its picture, the rest stay text */
-[data-v=feature] main { max-width: 1240px; }
-[data-v=feature] .cap { display: none; }
-[data-v=feature] ul.pic { display: grid; grid-template-columns: 280px 1fr 1fr; gap: 14px 36px; align-items: start; }
-[data-v=feature] ul.pic li:first-child { grid-row: 1 / span 4; }
-[data-v=feature] ul.pic li:first-child img { width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; margin-bottom: 10px; }
-[data-v=feature] ul.pic li:first-child b { font-weight: 500; }
-[data-v=feature] ul.pic li:not(:first-child) img { display: none; }
-[data-v=feature] li b { font-weight: 400; }
-@media (max-width: 900px) { [data-v=feature] ul.pic { grid-template-columns: 1fr 1fr; } [data-v=feature] ul.pic li:first-child { grid-row: auto; grid-column: 1 / -1; max-width: 420px; } }
-@media (max-width: 520px) { [data-v=feature] ul.pic { grid-template-columns: 1fr; } }
-
-/* G. Stack: covers overlapped like prints on a table, one lifts under the cursor */
-@media (min-width: 761px) {
-  [data-v=stack] ul.pic { display: flex; padding: 6px 0 4px; }
-  [data-v=stack] ul.pic li { flex: 1 1 0; min-width: 0; max-width: 190px; position: relative; }
-  [data-v=stack] ul.pic li:last-child { flex: 0 0 210px; max-width: none; }
-  [data-v=stack] ul.pic li:hover { z-index: 2; }
-  [data-v=stack] li img { width: 210px; max-width: none; aspect-ratio: 16 / 10; border-radius: 6px; transform: rotate(-1.6deg); transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s; box-shadow: 0 0 0 1px rgba(29,28,26,.1), 0 10px 22px -14px rgba(29,28,26,.45); }
-  [data-v=stack] li:nth-child(even) img { transform: rotate(1.3deg) translateY(5px); }
-  [data-v=stack] li:nth-child(3n) img { transform: rotate(-.5deg) translateY(-3px); }
-  [data-v=stack] li a:hover img, [data-v=stack] li a:focus-visible img { transform: translateY(-12px) scale(1.04); box-shadow: 0 0 0 1px rgba(29,28,26,.1), 0 22px 36px -16px rgba(29,28,26,.5); }
-  [data-v=stack] ul.pic li div { display: none; }
-}
-@media (max-width: 760px) { [data-v=stack] li img { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; } }
-
 /* research: always text */
 .list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 24px; }
-[data-v=rows] .list, [data-v=hover] .list { display: block; } [data-v=rows] .list a, [data-v=hover] .list a { display: block; }
+[data-v=rows] .list{ display: block; } [data-v=rows] .list a{ display: block; }
 @media (max-width: 900px) { .list { grid-template-columns: 1fr 1fr; } }
 .list b { font-weight: 400; }
 
@@ -157,11 +116,10 @@ section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24p
 </header>
 
 <main>
-  <section><div><h2><a id="all" href="#">Writing &rarr;</a></h2><span class="cap" id="cw"></span></div><ul class="pic" id="writing"></ul></section>
-  <section><div><h2><a href="window-projects.html">Projects &rarr;</a></h2><span class="cap" id="cp"></span></div><ul class="pic" id="projects"></ul></section>
+  <section><div><h2><a id="all" href="#">Writing &rarr;</a></h2></div><ul class="pic" id="writing"></ul></section>
+  <section><div><h2><a href="window-projects.html">Projects &rarr;</a></h2></div><ul class="pic" id="projects"></ul></section>
   <section><div><h2>Research</h2></div><ul class="list" id="papers"></ul></section>
 </main>
-<img id="peek" alt="">
 <div class="sw" id="sw" role="group" aria-label="Layout (prototype only)"></div>
 
 
@@ -173,26 +131,15 @@ $('all').href = S.allWriting;
 $('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext} data-t="${p.n}" data-d="${up(p.d)}"><img src="img/${p.i}.jpg" alt="" loading="lazy"><div><b>${p.n}</b><span>${up(p.d)}</span></div></a></li>`).join('');
 $('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
 
-// layout variants for the lists (prototype only): ?v=rail|sheet|stack|ledger|feature|rows|hover
-const V = [['rail', 'Rail'], ['sheet', 'Sheet'], ['stack', 'Stack'], ['ledger', 'Ledger'], ['feature', 'Feature'], ['rows', 'Rows'], ['hover', 'Hover']];
+// layout variants for the lists (prototype only): ?v=rail|ledger|rows
+const V = [['rail', 'Rail'], ['ledger', 'Ledger'], ['rows', 'Rows']];
 const sw = $('sw'), qs = new URLSearchParams(location.search);
 function layout(v) {
-  document.body.dataset.v = v; document.body.dataset.g = (v === 'sheet' || v === 'stack') ? 'frames' : '';
+  document.body.dataset.v = v;
   sw.innerHTML = V.map(([k, n]) => `<button aria-pressed="${k === v}" data-k="${k}">${n}</button>`).join('');
-  for (const [u, c, d] of [['writing', 'cw', ''], ['projects', 'cp', '']]) $(c).innerHTML = d;
 }
 sw.addEventListener('click', (e) => { const k = e.target.dataset.k; if (k) { layout(k); history.replaceState(null, '', '?v=' + k); } });
 layout(V.some(x => x[0] === qs.get('v')) ? qs.get('v') : 'rail');
-// Sheet: the hovered frame's title is set in the margin.  Hover: its image follows the cursor.
-const peek = $('peek');
-for (const [u, c] of [['writing', 'cw'], ['projects', 'cp']]) {
-  const ul = $(u), cap = $(c);
-  ul.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (!a || e.pointerType !== 'mouse') return;
-    cap.innerHTML = `${a.dataset.t}<i>${a.dataset.d}</i>`;
-    if (document.body.dataset.v === 'hover') { peek.src = a.querySelector('img').src; peek.classList.add('on'); } });
-  ul.addEventListener('pointermove', (e) => { const x = Math.min(e.clientX + 20, innerWidth - 320), y = Math.min(e.clientY + 20, innerHeight - 190); peek.style.transform = `translate(${x}px, ${y}px)`; });
-  ul.addEventListener('pointerleave', () => { cap.innerHTML = ''; peek.classList.remove('on'); });
-}
 
 const ART = [
   { f: 'lilies',  c: 'Monet, Water Lilies, 1906', x: 50, y: 55 },
