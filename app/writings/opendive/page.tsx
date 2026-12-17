@@ -231,6 +231,12 @@ export default function OpenDivePost() {
             decision model which decides which action should be taken. This split architecture allows for fast, efficient
             computer use because the whole model does not need to be run on every step.
           </p>
+          <Fig
+            file="kingletarch"
+            only="kingletarch"
+            ratio="760 / 396"
+            title="Inside Kinglet: the gate decision model and the action decision model"
+          />
 
           <h3>The gate decision model</h3>
           <p>
@@ -272,12 +278,6 @@ export default function OpenDivePost() {
             only="kinglet"
             ratio="760 / 360"
             title="Kinglet deciding word by word, three actions in one sentence"
-          />
-          <Fig
-            file="kingletarch"
-            only="kingletarch"
-            ratio="760 / 396"
-            title="Inside Kinglet: the gate decision model and the action decision model"
           />
 
           <h2 id="acting">Carrying out the action</h2>
