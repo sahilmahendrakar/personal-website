@@ -8,4 +8,6 @@
 
 .od-tweet { display: flex; justify-content: center; min-height: 200px; }
 .od-tweet .twitter-tweet { margin: 0 auto !important; }
+/* X's own frame: drop the figure frame's charcoal fill and radius. */
+.od-tweet iframe { background: transparent; border-radius: 12px; }
 .od .post-body p + .od-tweet { margin-top: 1.2em; }
