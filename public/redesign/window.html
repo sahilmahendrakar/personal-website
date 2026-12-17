@@ -43,28 +43,69 @@ a { color: inherit; text-decoration: none; }
   .base { flex-direction: column; gap: 18px; } .icons { margin: 0 0 -10px -10px; }
 }
 
-main { max-width: 1280px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) clamp(20px, 3.2vw, 44px) 120px; display: grid; gap: clamp(64px, 9vh, 96px); }
-h2 { font: inherit; color: var(--mute); margin: 0 0 18px; display: flex; justify-content: space-between; }
+main { max-width: 1352px; margin: 0 auto; padding: clamp(48px, 8vh, 88px) clamp(20px, 3.2vw, 44px) 140px; display: grid; gap: clamp(40px, 6vh, 64px); }
+h2 { font: inherit; color: var(--mute); margin: 0; }
 h2 a:hover { color: var(--ink); }
 ul { list-style: none; margin: 0; padding: 0; }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 24px; }
-.grid.four { grid-template-columns: repeat(4, 1fr); }
-.grid a { display: block; transition: opacity .25s; }
-.grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--line); box-shadow: 0 0 0 1px rgba(29,28,26,.08); margin-bottom: 12px; }
-.grid b { font-weight: 500; display: block; text-wrap: pretty; line-height: 1.4; }
-.grid span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; margin-top: 2px; }
-.list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 1px solid var(--line); padding-top: 18px; }
-.list a { display: block; transition: opacity .25s; } .list b { font-weight: 500; display: block; } .list span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; }
-@media (hover: hover) { ul:hover a { opacity: .45; } ul:hover a:hover { opacity: 1; } }
-@media (max-width: 1000px) { .grid.four { grid-template-columns: repeat(3, 1fr); } .list { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 760px) { .grid, .grid.four { grid-template-columns: 1fr 1fr; gap: 28px 16px; } }
-@media (max-width: 440px) { .grid { grid-template-columns: 1fr; } .list { grid-template-columns: 1fr; gap: 16px; } }
+li a { display: block; }
+li b { font-weight: 500; display: block; text-wrap: pretty; line-height: 1.4; }
+li span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; }
+li img { display: block; object-fit: cover; background: var(--line); box-shadow: 0 0 0 1px rgba(29,28,26,.08); }
+section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.cap { color: var(--mute); margin-top: 2px; display: block; }
+@media (max-width: 760px) { section { grid-template-columns: 1fr; gap: 14px; } .cap { display: none; } }
+
+/* A. Rail: one scrolling row per section */
+[data-v=rail] ul.pic { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 1px; margin-right: calc(-1 * clamp(20px, 3.2vw, 44px)); padding-right: 80px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
+[data-v=rail] ul.pic::-webkit-scrollbar { display: none; }
+[data-v=rail] ul.pic li { flex: 0 0 216px; scroll-snap-align: start; }
+[data-v=rail] #projects li { flex-basis: 176px; }
+[data-v=rail] li img { width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; margin-bottom: 10px; }
+[data-v=rail] li b { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-v=rail] li span { font-size: 13.5px; }
+[data-v=rail] #projects span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* B. Rows: dense list, a small thumbnail on each line.  C. Hover: text only, image follows the cursor */
+[data-v=rows] main, [data-v=hover] main { grid-template-columns: 1.25fr 1fr 1fr; gap: 48px; max-width: 1240px; }
+[data-v=rows] section, [data-v=hover] section { display: block; }
+[data-v=rows] h2, [data-v=hover] h2 { margin-bottom: 12px; } [data-v=rows] .cap, [data-v=hover] .cap { display: none; }
+[data-v=rows] li a, [data-v=hover] li a { display: flex; gap: 14px; align-items: center; padding: 7px 0; }
+[data-v=rows] li img, [data-v=hover] li img { flex: 0 0 64px; width: 64px; height: 40px; border-radius: 4px; }
+[data-v=rows] li div, [data-v=hover] li div { min-width: 0; }
+[data-v=rows] li b, [data-v=hover] li b { font-weight: 400; }
+@media (hover: hover) { [data-v=hover] li img { display: none; } }
+#peek { position: fixed; left: 0; top: 0; width: 300px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 5; box-shadow: 0 0 0 1px rgba(29,28,26,.08), 0 18px 40px -18px rgba(29,28,26,.35); background: var(--line); }
+#peek.on { opacity: 1; }
+@media (max-width: 900px) { [data-v=rows] main, [data-v=hover] main { grid-template-columns: 1fr 1fr; } [data-v=rows] section:first-child, [data-v=hover] section:first-child { grid-column: 1 / -1; } }
+@media (max-width: 600px) { [data-v=rows] main, [data-v=hover] main { grid-template-columns: 1fr; gap: 40px; } }
+
+/* D. Sheet: a contact sheet, one strip of frames per section, title in the margin */
+[data-v=sheet] ul.pic { display: flex; gap: 8px; }
+[data-v=sheet] ul.pic li { flex: 1 1 0; min-width: 0; }
+[data-v=sheet] li img { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; }
+[data-v=sheet] ul.pic li div { display: none; }
+[data-v=sheet] .cap { color: var(--ink); text-wrap: pretty; line-height: 1.4; }
+[data-v=sheet] .cap i { font-style: normal; color: var(--mute); display: block; }
+@media (max-width: 760px) { [data-v=sheet] ul.pic { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } [data-v=sheet] #projects { grid-template-columns: repeat(4, 1fr); }
+  [data-v=sheet] ul.pic li div { display: block; margin-top: 6px; } [data-v=sheet] li b { font-size: 12px; line-height: 1.3; font-weight: 400; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } [data-v=sheet] ul.pic li span { display: none; } }
+
+/* research: always text */
+.list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 24px; }
+[data-v=rows] .list, [data-v=hover] .list { display: block; } [data-v=rows] .list a, [data-v=hover] .list a { display: block; }
+@media (max-width: 900px) { .list { grid-template-columns: 1fr 1fr; } }
+.list b { font-weight: 400; }
+
+/* prototype-only layout switcher */
+.sw { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(29,28,26,.92); font-size: 12.5px; white-space: nowrap; }
+.sw button { font: inherit; color: #b9b6ad; background: none; border: 0; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.sw button[aria-pressed=true] { background: #f6f4ee; color: #1d1c1a; }
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="top"><img class="me" src="img/profile.png" alt="Sahil Mahendrakar" width="44" height="44"></div>
-  <h1 class="name" id="name" role="button" tabindex="0" title="Click for another painting"><span>Sahil</span><span>Mahendrakar</span></h1>
+  <div class="top"></div>
+  <h1 class="name" id="name" role="button" tabindex="0"><span>Sahil</span><span>Mahendrakar</span></h1>
   <div class="base">
     <p>Building in AI infra, post-training, and alternative learning algorithms</p>
     <nav class="icons" aria-label="Elsewhere">
@@ -78,18 +119,42 @@ ul { list-style: none; margin: 0; padding: 0; }
 </header>
 
 <main>
-  <section><h2><span>Writing</span><a id="all" href="#">All writing &rarr;</a></h2><ul class="grid" id="writing"></ul></section>
-  <section><h2>Projects</h2><ul class="grid four" id="projects"></ul></section>
-  <section><h2>Research</h2><ul class="list" id="papers"></ul></section>
+  <section><div><h2><a id="all" href="#">Writing &rarr;</a></h2><span class="cap" id="cw"></span></div><ul class="pic" id="writing"></ul></section>
+  <section><div><h2><a href="window-projects.html">Projects &rarr;</a></h2><span class="cap" id="cp"></span></div><ul class="pic" id="projects"></ul></section>
+  <section><div><h2>Research</h2></div><ul class="list" id="papers"></ul></section>
 </main>
+<img id="peek" alt="">
+<div class="sw" id="sw" role="group" aria-label="Layout (prototype only)"></div>
+
 
 <script src="content.js"></script>
 <script>
 const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
-$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><img src="img/w-${w.s}.jpg" alt="" loading="lazy"><b>${w.t}</b><span>${w.d}</span></a></li>`).join('');
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext} data-t="${w.t}" data-d="${w.d}"><img src="img/w-${w.s}.jpg" alt="" loading="lazy"><div><b>${w.t}</b><span>${w.d}</span></div></a></li>`).join('');
 $('all').href = S.allWriting;
-$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><img src="img/${p.i}.jpg" alt="" loading="lazy"><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext} data-t="${p.n}" data-d="${up(p.d)}"><img src="img/${p.i}.jpg" alt="" loading="lazy"><div><b>${p.n}</b><span>${up(p.d)}</span></div></a></li>`).join('');
 $('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+
+// layout variants for the lists (prototype only): ?v=rail|rows|hover|sheet
+const V = [['rail', 'Rail'], ['rows', 'Rows'], ['hover', 'Hover'], ['sheet', 'Sheet']];
+const sw = $('sw'), qs = new URLSearchParams(location.search);
+function layout(v) {
+  document.body.dataset.v = v;
+  sw.innerHTML = V.map(([k, n]) => `<button aria-pressed="${k === v}" data-k="${k}">${n}</button>`).join('');
+  for (const [u, c, d] of [['writing', 'cw', ''], ['projects', 'cp', '']]) $(c).innerHTML = d;
+}
+sw.addEventListener('click', (e) => { const k = e.target.dataset.k; if (k) { layout(k); history.replaceState(null, '', '?v=' + k); } });
+layout(V.some(x => x[0] === qs.get('v')) ? qs.get('v') : 'rail');
+// Sheet: the hovered frame's title is set in the margin.  Hover: its image follows the cursor.
+const peek = $('peek');
+for (const [u, c] of [['writing', 'cw'], ['projects', 'cp']]) {
+  const ul = $(u), cap = $(c);
+  ul.addEventListener('pointerover', (e) => { const a = e.target.closest('a'); if (!a || e.pointerType !== 'mouse') return;
+    cap.innerHTML = `${a.dataset.t}<i>${a.dataset.d}</i>`;
+    if (document.body.dataset.v === 'hover') { peek.src = a.querySelector('img').src; peek.classList.add('on'); } });
+  ul.addEventListener('pointermove', (e) => { const x = Math.min(e.clientX + 20, innerWidth - 320), y = Math.min(e.clientY + 20, innerHeight - 190); peek.style.transform = `translate(${x}px, ${y}px)`; });
+  ul.addEventListener('pointerleave', () => { cap.innerHTML = ''; peek.classList.remove('on'); });
+}
 
 const ART = [
   { f: 'lilies',  c: 'Monet, Water Lilies, 1906', x: 50, y: 55 },
