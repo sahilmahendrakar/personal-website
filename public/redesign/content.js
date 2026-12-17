@@ -25,8 +25,8 @@ window.SITE = {
   papers: [
     { n: 'Earlybird', d: 'predictive streaming speech recognition in 29M parameters', y: '2026', u: 'https://arxiv.org/abs/2611.14421' },
     { n: 'Paradee', d: 'distilling Kokoro-82M into an 8M-parameter voice', y: '2026', u: 'https://arxiv.org/abs/2610.06817' },
-    { n: 'Patent', d: 'zero-knowledge proof system selection', y: '2024', u: 'https://patents.google.com/patent/US12250316B2' },
-    { n: 'Patent', d: 'filesystem interception and encryption enforcement', y: '2022', u: 'https://patents.google.com/patent/US11295029B1' },
+    { n: 'Zero-knowledge proof system selection', d: 'U.S. patent, 2024', y: '2024', u: 'https://patents.google.com/patent/US12250316B2' },
+    { n: 'Filesystem interception and encryption enforcement', d: 'U.S. patent, 2022', y: '2022', u: 'https://patents.google.com/patent/US11295029B1' },
   ],
   links: [
     { n: 'GitHub', h: 'sahilmahendrakar', u: 'https://github.com/sahilmahendrakar' },
