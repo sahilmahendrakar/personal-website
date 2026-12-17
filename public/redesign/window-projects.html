@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects · Sahil Mahendrakar</title>
+<meta name="description" content="Direction 5, Window: the name is a window onto a painting.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; --line: #e3e0d6; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1352px; margin: 0 auto; padding: clamp(20px, 3vw, 36px) clamp(20px, 3.2vw, 44px) 120px; }
+.top { display: flex; align-items: center; gap: 14px; color: var(--mute); font-size: 13.5px; }
+.top a { display: flex; align-items: center; gap: 12px; } .top a:hover { color: var(--ink); }
+.me { width: 44px; height: 44px; border-radius: 50%; image-rendering: pixelated; display: block; }
+h1 { margin: clamp(48px, 9vh, 96px) 0 clamp(36px, 6vh, 64px); cursor: pointer; width: fit-content; font: 800 clamp(64px, 11vw, 168px)/0.9 Geist, sans-serif; letter-spacing: -0.06em; text-indent: -0.04em; padding: .04em .06em .12em 0;
+  color: transparent; -webkit-text-fill-color: transparent; background: var(--art) var(--px, 50%) var(--py, 50%) / 1500px auto no-repeat; -webkit-background-clip: text; background-clip: text; user-select: none; -webkit-user-select: none; opacity: 0; transition: opacity 1s ease; }
+h1.on { opacity: 1; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 24px; }
+li img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--line); box-shadow: 0 0 0 1px rgba(29,28,26,.08); margin-bottom: 12px; }
+li b { font-weight: 500; display: block; } li span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; }
+@media (max-width: 900px) { ul { grid-template-columns: 1fr 1fr; gap: 32px 16px; } }
+@media (max-width: 480px) { ul { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="window.html">&larr; Sahil Mahendrakar</a></div>
+  <h1 id="name" role="button" tabindex="0">Projects</h1>
+  <ul id="projects"></ul>
+</div>
+<script src="content.js"></script>
+<script>
+const S = window.SITE, up = (s) => s[0].toUpperCase() + s.slice(1);
+document.getElementById('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" target="_blank" rel="noopener"><img src="img/${p.i}.jpg" alt="" loading="lazy"><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+// same painting the home page last showed; click for another
+const ART = [['lilies', 50, 55], ['parasol', 50, 26], ['almond', 50, 50], ['sunrise', 62, 38]], name = document.getElementById('name');
+let idx = 0; try { idx = (+localStorage.getItem('window') || 0) % ART.length; } catch (e) {}
+function hang(i) { const [f, x, y] = ART[i], im = new Image(); im.onload = () => { name.style.setProperty('--art', `url(img/art-${f}.jpg)`); name.style.setProperty('--px', x + '%'); name.style.setProperty('--py', y + '%'); name.classList.add('on'); }; im.src = `img/art-${f}.jpg`; try { localStorage.setItem('window', i); } catch (e) {} }
+hang(idx);
+const next = () => { name.classList.remove('on'); idx = (idx + 1) % ART.length; setTimeout(() => hang(idx), 400); };
+name.addEventListener('click', next);
+name.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 5, Window: the name is a window onto a painting.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; --line: #e3e0d6; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 3vw, 36px) clamp(20px, 3.2vw, 44px); }
+.top, .base { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; color: var(--mute); font-size: 13.5px; }
+.me { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; image-rendering: pixelated; }
+.base p { margin: 0; color: var(--ink); font-size: clamp(15px, 1.3vw, 18px); max-width: 30em; text-wrap: balance; line-height: 1.45; }
+.icons { display: flex; gap: 6px; margin: 0 -10px -10px 0; }
+.icons a { position: relative; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; color: var(--mute); transition: color .3s ease-out; }
+.icons a:hover, .icons a:focus-visible { color: var(--hc, var(--ink)); }
+.icons svg { width: 20px; height: 20px; display: block; fill: currentColor; transition: transform .3s ease-out; }
+.icons a:hover svg, .icons a:focus-visible svg { transform: scale(1.1) translateY(-2px); }
+
+/* the name: heavy letters cut out of the paper, a painting behind them */
+.name {
+  margin: 0; cursor: pointer; white-space: nowrap;
+  font: 800 15.3vw/0.84 Geist, sans-serif; letter-spacing: -0.065em; text-indent: -0.05em;
+  color: transparent; -webkit-text-fill-color: transparent;
+  background-image: var(--art); background-size: 135% auto; background-position: var(--px, 50%) var(--py, 50%); background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text;
+  padding: .06em 0 .1em; user-select: none; -webkit-user-select: none;
+  opacity: 0; transition: opacity 1.4s ease;
+}
+.name.on { opacity: 1; }
+.name.out { opacity: 0; transition-duration: .45s; }
+.name span { display: block; }
+.name:focus-visible { outline: 1px solid var(--ink); outline-offset: 6px; }
+@media (max-width: 700px) {
+  .name { font-size: 14.3vw; }
+  .base { flex-direction: column; gap: 18px; } .icons { margin: 0 0 -10px -10px; }
+}
+
+main { max-width: 1352px; margin: 0 auto; padding: clamp(48px, 8vh, 88px) clamp(20px, 3.2vw, 44px) 140px; display: grid; gap: clamp(40px, 6vh, 64px); }
+h2 { font: inherit; color: var(--mute); margin: 0; }
+h2 a:hover { color: var(--ink); }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: block; }
+li b { font-weight: 500; display: block; text-wrap: pretty; line-height: 1.4; }
+li span { color: var(--mute); display: block; text-wrap: pretty; line-height: 1.45; }
+li img { display: block; object-fit: cover; background: var(--line); box-shadow: 0 0 0 1px rgba(29,28,26,.08); }
+section { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0 24px; align-items: start; }
+@media (max-width: 760px) { section { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* A. Rail: one scrolling row per section */
+[data-v=rail] ul.pic { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 1px; margin-right: calc(-1 * clamp(20px, 3.2vw, 44px)); padding-right: 80px;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
+[data-v=rail] ul.pic::-webkit-scrollbar { display: none; }
+[data-v=rail] main { gap: clamp(60px, 9vh, 92px); }
+[data-v=rail] ul.pic { padding-top: 8px; margin-top: -7px; }
+[data-v=rail] li a { transition: transform .3s cubic-bezier(.2,.7,.2,1); } [data-v=rail] li img { transition: box-shadow .3s; } [data-v=rail] li span { transition: color .3s; }
+@media (hover: hover) { [data-v=rail] li a:hover { transform: translateY(-2px); } [data-v=rail] li a:hover img { box-shadow: 0 0 0 1px rgba(29,28,26,.1), 0 6px 12px -9px rgba(29,28,26,.22); } [data-v=rail] li a:hover span { color: var(--ink); } }
+[data-v=rail] ul.pic li { flex: 0 0 216px; scroll-snap-align: start; }
+[data-v=rail] #projects li { flex-basis: 176px; }
+[data-v=rail] li img { width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; margin-bottom: 10px; }
+[data-v=rail] li b { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+[data-v=rail] li span { font-size: 13.5px; }
+[data-v=rail] #projects span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* B. Rows: dense list, a small thumbnail on each line */
+[data-v=rows] main { grid-template-columns: 1.25fr 1fr 1fr; gap: 48px; max-width: 1240px; }
+[data-v=rows] section{ display: block; }
+[data-v=rows] h2{ margin-bottom: 12px; }
+[data-v=rows] li a{ display: flex; gap: 14px; align-items: center; padding: 7px 0; }
+[data-v=rows] li img{ flex: 0 0 64px; width: 64px; height: 40px; border-radius: 4px; }
+[data-v=rows] li div{ min-width: 0; }
+[data-v=rows] li b{ font-weight: 400; }
+@media (max-width: 900px) { [data-v=rows] main { grid-template-columns: 1fr 1fr; } [data-v=rows] section:first-child{ grid-column: 1 / -1; } }
+@media (max-width: 600px) { [data-v=rows] main { grid-template-columns: 1fr; gap: 40px; } }
+
+/* C. Ledger: one line per item, a thumbnail the size of a word */
+[data-v=ledger] main { max-width: 1120px; gap: 36px; }
+[data-v=ledger] li a { display: flex; gap: 14px; align-items: center; padding: 4px 0; }
+[data-v=ledger] li img { flex: 0 0 34px; width: 34px; height: 22px; border-radius: 3px; }
+[data-v=ledger] li div { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: baseline; }
+[data-v=ledger] li b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-v=ledger] li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+[data-v=ledger] #writing div { justify-content: space-between; } [data-v=ledger] #writing span { flex: none; font-variant-numeric: tabular-nums; }
+[data-v=ledger] .list { display: block; } [data-v=ledger] .list a { display: flex; gap: 10px; padding: 4px 0 4px 48px; align-items: baseline; }
+@media (max-width: 760px) { [data-v=ledger] .list a { padding-left: 0; } [data-v=ledger] #writing b { white-space: normal; } }
+
+/* research: always text */
+.list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 24px; }
+[data-v=rows] .list{ display: block; } [data-v=rows] .list a{ display: block; }
+@media (max-width: 900px) { .list { grid-template-columns: 1fr 1fr; } }
+.list b { font-weight: 400; }
+
+/* prototype-only layout switcher */
+.sw { max-width: 94vw; overflow-x: auto; scrollbar-width: none; position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 9; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(29,28,26,.92); font-size: 12.5px; white-space: nowrap; }
+.sw button { font: inherit; color: #b9b6ad; background: none; border: 0; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.sw button[aria-pressed=true] { background: #f6f4ee; color: #1d1c1a; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top"></div>
+  <h1 class="name" id="name" role="button" tabindex="0"><span>Sahil</span><span>Mahendrakar</span></h1>
+  <div class="base">
+    <p>Building in AI infra, post-training, and alternative learning algorithms</p>
+    <nav class="icons" aria-label="Elsewhere">
+      <a href="https://github.com/sahilmahendrakar" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a style="--hc:#0A66C2" href="https://www.linkedin.com/in/sahil-mahendrakar/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>
+      <a href="https://x.com/sahilmdkr" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+      <a style="--hc:#FF6719" href="https://sahilmahendrakar.substack.com" target="_blank" rel="noopener" aria-label="Substack"><svg viewBox="0 0 24 24"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg></a>
+      <a href="https://sahilmahendrakar.com/writings" aria-label="Writings"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section><div><h2><a id="all" href="#">Writing &rarr;</a></h2></div><ul class="pic" id="writing"></ul></section>
+  <section><div><h2><a href="window-projects.html">Projects &rarr;</a></h2></div><ul class="pic" id="projects"></ul></section>
+  <section><div><h2>Research</h2></div><ul class="list" id="papers"></ul></section>
+</main>
+<div class="sw" id="sw" role="group" aria-label="Layout (prototype only)"></div>
+
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext} data-t="${w.t}" data-d="${w.d}"><img src="img/w-${w.s}.jpg" alt="" loading="lazy"><div><b>${w.t}</b><span>${w.d}</span></div></a></li>`).join('');
+$('all').href = S.allWriting;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext} data-t="${p.n}" data-d="${up(p.d)}"><img src="img/${p.i}.jpg" alt="" loading="lazy"><div><b>${p.n}</b><span>${up(p.d)}</span></div></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+
+// layout variants for the lists (prototype only): ?v=rail|ledger|rows
+const V = [['rail', 'Rail'], ['ledger', 'Ledger'], ['rows', 'Rows']];
+const sw = $('sw'), qs = new URLSearchParams(location.search);
+function layout(v) {
+  document.body.dataset.v = v;
+  sw.innerHTML = V.map(([k, n]) => `<button aria-pressed="${k === v}" data-k="${k}">${n}</button>`).join('');
+}
+sw.addEventListener('click', (e) => { const k = e.target.dataset.k; if (k) { layout(k); history.replaceState(null, '', '?v=' + k); } });
+layout(V.some(x => x[0] === qs.get('v')) ? qs.get('v') : 'rail');
+
+const ART = [
+  { f: 'lilies',  c: 'Monet, Water Lilies, 1906', x: 50, y: 55 },
+  { f: 'parasol', c: 'Monet, Woman with a Parasol, 1875', x: 50, y: 26 },
+  { f: 'almond',  c: 'Van Gogh, Almond Blossom, 1890', x: 50, y: 50 },
+  { f: 'sunrise', c: 'Monet, Impression, Sunrise, 1872', x: 62, y: 38 },
+];
+const name = $('name');
+const q = new URLSearchParams(location.search).get('art');
+let idx = Math.floor(Math.random() * ART.length);
+try { const last = +localStorage.getItem('window'); if (idx === last) idx = (idx + 1) % ART.length; } catch (e) {}
+if (q) idx = Math.max(0, ART.findIndex(a => a.f === q));
+function hang(i) {
+  const a = ART[i], im = new Image();
+  im.onload = () => { name.style.setProperty('--art', `url(img/art-${a.f}.jpg)`); name.style.setProperty('--px', a.x + '%'); name.style.setProperty('--py', a.y + '%'); name.classList.remove('out'); name.classList.add('on'); };
+  im.src = `img/art-${a.f}.jpg`;
+  try { localStorage.setItem('window', i); } catch (e) {}
+}
+hang(idx);
+const next = () => { name.classList.add('out'); idx = (idx + 1) % ART.length; setTimeout(() => hang(idx), 450); };
+name.addEventListener('click', next);
+name.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+
+</script>
+</body>
+</html>

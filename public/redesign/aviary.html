@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 4, Aviary: a field-guide plate drawn from Sahil's own birds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #fbfaf5; --ink: #26241f; --mute: #918d82; --line: #e8e5da; --serif: Newsreader, 'Iowan Old Style', Georgia, serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/1.55 Geist, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+main { max-width: 920px; margin: 0 auto; padding: clamp(28px, 6vh, 64px) 28px 110px; }
+
+.plate-no { text-align: center; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin: 0; }
+.fig { position: relative; margin: clamp(10px, 2.5vh, 28px) auto 0; width: min(100%, 760px); aspect-ratio: 2 / 1; }
+.fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; opacity: 0; transform: translateY(6px); transition: opacity .55s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.fig img.on { opacity: 1; transform: none; }
+.cap { text-align: center; font: 400 14px/1.4 var(--serif); color: var(--mute); margin: clamp(4px, 1.5vh, 14px) 0 0; min-height: 20px; transition: opacity .3s; }
+.cap b { font-weight: 400; color: var(--ink); }
+
+.who { text-align: center; margin-top: clamp(36px, 7vh, 72px); }
+.who h1 { font: 500 clamp(30px, 4.2vw, 46px)/1.05 Geist, sans-serif; letter-spacing: -0.035em; margin: 0; }
+.who p { font: 400 clamp(18px, 2vw, 21px)/1.4 var(--serif); margin: 16px auto 0; max-width: 30em; text-wrap: balance; }
+.who small { display: block; font-size: 13.5px; color: var(--mute); margin-top: 12px; }
+
+.cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 72px; margin-top: clamp(56px, 10vh, 96px); }
+h2 { font: 500 11px/1 Geist, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+section + section { margin-top: 44px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: flex; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); transition: opacity .25s; }
+li .t { flex: 1; font: 400 17px/1.3 var(--serif); text-wrap: pretty; }
+li .t span { font: 400 13.5px/1.4 Geist, sans-serif; color: var(--mute); display: block; margin-top: 1px; }
+li .m { color: var(--mute); font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { ul:hover a { opacity: .45; } ul:hover a:hover { opacity: 1; } }
+.foot { margin-top: 64px; text-align: center; color: var(--mute); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-size: 13.5px; }
+.foot a:hover { color: var(--ink); }
+
+.mini { position: fixed; right: 28px; bottom: 28px; width: 250px; aspect-ratio: 5 / 4; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .5s cubic-bezier(.2,.7,.2,1); box-shadow: 0 10px 30px -12px rgba(60,50,30,.18); }
+.mini.on { opacity: 1; transform: none; }
+.mini img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+@media (hover: none), (max-width: 720px) { .mini { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { opacity: 0; animation: rise 1s ease forwards; animation-delay: calc(var(--i) * 120ms + 500ms); }
+  @keyframes rise { to { opacity: 1; } }
+}
+@media (max-width: 720px) { .cols { grid-template-columns: 1fr; } .cols > div + div { margin-top: 44px; } main { padding-left: 22px; padding-right: 22px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="plate-no rise" style="--i:0">Plate I</p>
+  <div class="fig" id="fig">
+    <img src="img/fig-four.jpg" alt="Four parakeets singing on a branch" data-k="four" class="on">
+    <img src="img/fig-solo.jpg" alt="" data-k="solo">
+    <img src="img/fig-pair.jpg" alt="" data-k="pair">
+    <img src="img/fig-flight.jpg" alt="" data-k="flight">
+  </div>
+  <p class="cap rise" style="--i:1" id="cap"></p>
+
+  <header class="who rise" style="--i:2">
+    <h1>Sahil Mahendrakar</h1>
+    <p>I build small, fast speech models and tools for working alongside AI agents.</p>
+    <small>Building in stealth. Before that, agentic AI at AWS, co-founder of IronMill, Columbia &rsquo;24.</small>
+  </header>
+
+  <div class="cols rise" style="--i:3">
+    <div>
+      <section><h2>Writing</h2><ul id="writing"></ul></section>
+      <section><h2>Research</h2><ul id="papers"></ul></section>
+    </div>
+    <div><section><h2>Projects</h2><ul id="projects"></ul></section></div>
+  </div>
+  <nav class="foot rise" style="--i:4" id="links"></nav>
+</main>
+<div class="mini" id="mini" aria-hidden="true"><img alt=""></div>
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
+// which bird answers to which line
+const FIG = { 'paradee-1-3': 'flight', 'paradee': 'pair', 'earlybird': 'solo', Chickadee: 'pair', Paradee: 'solo', Earlybird: 'flight' };
+const CAPS = {
+  four: ['Fig. 1', 'Parakeets, singing. One small model, four voices.'],
+  solo: ['Fig. 2', 'Parakeet, solo.'],
+  pair: ['Fig. 3', 'Chickadee and parakeet, in conversation.'],
+  flight: ['Fig. 4', 'Parakeet, in flight. Four languages, one small model.'],
+};
+const fig = (k) => k ? `data-fig="${k}"` : '';
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext} ${fig(FIG[w.s])}><span class="t">${w.t}</span><span class="m">${w.d}</span></a></li>`).join('') +
+  `<li><a href="${S.allWriting}"><span class="t" style="font:inherit;color:var(--mute)">All writing &rarr;</span></a></li>`;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext} ${fig(FIG[p.n])}><span class="t">${p.n}<span>${up(p.d)}</span></span></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext} ${fig(FIG[p.n])}><span class="t">${p.n}<span>${up(p.d)}</span></span><span class="m">${p.y}</span></a></li>`).join('');
+$('links').innerHTML = S.links.map(l => `<a href="${l.u}" ${ext}>${l.n}</a>`).join('') + `<a href="mailto:sahil.mahendrakar@gmail.com">sahil.mahendrakar@gmail.com</a>`;
+
+const cap = $('cap'), imgs = [...document.querySelectorAll('#fig img')];
+let cur = '', back, inView = true; const mini = $('mini');
+new IntersectionObserver(e => inView = e[0].isIntersecting, { threshold: .5 }).observe($('fig'));
+function show(k) {
+  if (k === cur) return; cur = k;
+  imgs.forEach(i => i.classList.toggle('on', i.dataset.k === k));
+  cap.style.opacity = 0;
+  setTimeout(() => { cap.innerHTML = `<b>${CAPS[k][0]}.</b> ${CAPS[k][1]}`; cap.style.opacity = 1; }, 180);
+}
+show('four');
+document.querySelectorAll('a[data-fig]').forEach(a => {
+  a.addEventListener('mouseenter', () => { clearTimeout(back); show(a.dataset.fig); if (!inView) { mini.firstChild.src = `img/fig-${a.dataset.fig}.jpg`; mini.classList.add('on'); } });
+  a.addEventListener('mouseleave', () => { mini.classList.remove('on'); back = setTimeout(() => show('four'), 900); });
+  a.addEventListener('focus', () => show(a.dataset.fig));
+});
+// tapping the plate turns to the next figure
+const order = ['four', 'solo', 'pair', 'flight'];
+$('fig').addEventListener('click', () => show(order[(order.indexOf(cur) + 1) % order.length]));
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sahil Mahendrakar</title>
+<meta name="description" content="Direction 7, Wet Paint: a full-screen painting that flows like liquid.">
+<style>
+@font-face { font-family: Geist; src: url(fonts/Geist-Variable.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.6 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--ink); color: var(--paper); }
+
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; background: #2c3f55; color: #fbf8f0; cursor: crosshair; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,14,20,.38), rgba(10,14,20,0) 46%), linear-gradient(to bottom, rgba(10,14,20,.22), rgba(10,14,20,0) 18%); pointer-events: none; }
+.top, .base { position: absolute; left: clamp(20px, 3.2vw, 44px); right: clamp(20px, 3.2vw, 44px); z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 13.5px; text-shadow: 0 1px 14px rgba(0,0,0,.35); }
+.top { top: clamp(18px, 3vw, 32px); }
+.base { bottom: clamp(20px, 3.4vw, 40px); align-items: flex-end; flex-wrap: wrap; pointer-events: none; }
+.base * { pointer-events: auto; }
+h1 { font: 800 clamp(52px, 12.4vw, 200px)/.86 Geist, sans-serif; letter-spacing: -0.06em; margin: 0 0 0 -0.04em; text-shadow: 0 2px 40px rgba(0,0,0,.18); pointer-events: none; }
+h1 span { display: block; }
+.side { max-width: 21em; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.45; padding-bottom: .6em; }
+.side nav { display: flex; gap: 6px 18px; flex-wrap: wrap; margin-top: 14px; font-size: 13.5px; opacity: .92; }
+.side a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.hint { opacity: .85; }
+
+main { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 9vh, 104px) clamp(20px, 3.2vw, 44px) 120px; display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 56px; }
+h2 { font: inherit; color: var(--mute); margin: 0 0 14px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li a { display: block; padding: 7px 0; transition: opacity .25s; }
+li b { font-weight: 400; display: block; text-wrap: pretty; }
+li span { color: var(--mute); display: block; text-wrap: pretty; }
+.inline a { display: flex; gap: 12px; justify-content: space-between; } .inline span { white-space: nowrap; }
+@media (hover: hover) { ul:hover a { opacity: .4; } ul:hover a:hover { opacity: 1; } }
+@media (max-width: 900px) { main { grid-template-columns: 1fr 1fr; } .w { grid-column: 1 / -1; } }
+@media (max-width: 600px) { main { grid-template-columns: 1fr; gap: 44px; } h1 { font-size: 15.4vw; } .hint { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero" id="hero">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="top"><span>Building in stealth</span><span class="hint" id="cap"></span></div>
+  <div class="base">
+    <h1><span>Sahil</span><span>Mahendrakar</span></h1>
+    <div class="side">
+      I build small, fast speech models and tools for working alongside AI agents.
+      <nav id="links"></nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="w"><h2>Writing</h2><ul class="inline" id="writing"></ul></div>
+  <div><h2>Projects</h2><ul id="projects"></ul></div>
+  <div><h2>Research</h2><ul id="papers"></ul></div>
+</main>
+
+<script src="content.js"></script>
+<script>
+const S = window.SITE, $ = (id) => document.getElementById(id), ext = 'target="_blank" rel="noopener"', up = (s) => s[0].toUpperCase() + s.slice(1);
+$('writing').innerHTML = S.writing.map(w => `<li><a href="${S.post(w.s)}" ${ext}><b>${w.t}</b><span>${w.d}</span></a></li>`).join('') + `<li><a href="${S.allWriting}"><span>All writing &rarr;</span></a></li>`;
+$('projects').innerHTML = S.projects.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('papers').innerHTML = S.papers.map(p => `<li><a href="${p.u}" ${ext}><b>${p.n}</b><span>${up(p.d)}</span></a></li>`).join('');
+$('links').innerHTML = S.links.map(l => `<a href="${l.u}" ${ext}>${l.n}</a>`).join('') + `<a href="${S.allWriting}">Writing</a>`;
+
+/* ---- Wet paint. The painting is a texture; every frame its coordinates are pushed along a slow
+   curling flow, so the brushwork drifts like oil that never dried. The cursor drags the paint. ---- */
+const ART = [
+  { f: 'sunrise', c: 'Monet, Impression, Sunrise, 1872', x: .62, y: .45 },
+  { f: 'lilies',  c: 'Monet, Water Lilies, 1906', x: .5, y: .5 },
+  { f: 'almond',  c: 'Van Gogh, Almond Blossom, 1890', x: .5, y: .45 },
+  { f: 'parasol', c: 'Monet, Woman with a Parasol, 1875', x: .5, y: .22 },
+];
+const hero = $('hero'), cv = $('gl'), cap = $('cap');
+const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+const VS = 'attribute vec2 p; varying vec2 v; void main(){ v = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+const FS = `
+precision highp float;
+varying vec2 v;
+uniform sampler2D A, B; uniform float mixAB, time, aspect, artA, artB; uniform vec2 focA, focB, mouse, drag;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+vec2 curl(vec2 p){ float e = .01; return vec2(fbm(p + vec2(0, e)) - fbm(p - vec2(0, e)), fbm(p - vec2(e, 0)) - fbm(p + vec2(e, 0))) / (2. * e); }
+vec3 paint(sampler2D t, vec2 uv, float art, vec2 foc){
+  vec2 s = aspect > art ? vec2(1., art / aspect) : vec2(aspect / art, 1.); s *= .84;
+  vec2 c = clamp(foc, s * .5 + .02, 1. - s * .5 - .02);
+  return texture2D(t, (uv - .5) * s + c).rgb;
+}
+void main(){
+  vec2 uv = vec2(v.x, 1. - v.y), q = vec2(uv.x * aspect, uv.y);
+  // two scales of slow flow, plus long swells; then the cursor's drag
+  vec2 w = curl(q * 1.15 + time * .035) * .034 + curl(q * 3.1 - time * .05 + 7.) * .011;
+  w += vec2(sin(uv.y * 5. + time * .22), cos(uv.x * 4. - time * .17)) * .006;
+  vec2 dm = (uv - mouse) * vec2(aspect, 1.); float m = exp(-dot(dm, dm) / .035);
+  w -= drag * m * .55; w += vec2(-dm.y, dm.x) * m * .12 * length(drag) * 8.;
+  w.x /= aspect;
+  vec3 a = paint(A, uv + w, artA, focA), b = paint(B, uv + w, artB, focB);
+  // the swap between paintings bleeds through like a wash
+  float k = smoothstep(0., 1., clamp(mixAB * 1.7 - fbm(q * 2.4 + 3.) * .7, 0., 1.));
+  vec3 c = mix(a, b, k);
+  float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, 1.22); c = (c - .5) * 1.06 + .5;
+  gl_FragColor = vec4(c, 1.);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+let U = {}, tex = [], meta = [{ a: 1, x: .5, y: .5 }, { a: 1, x: .5, y: .5 }], front = 0, mixv = 0, mixTo = 0;
+if (gl) {
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  ['A', 'B', 'mixAB', 'time', 'aspect', 'artA', 'artB', 'focA', 'focB', 'mouse', 'drag'].forEach(n => U[n] = gl.getUniformLocation(pr, n));
+  for (let i = 0; i < 2; i++) { tex[i] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([44, 63, 85]));
+    [[gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, val]) => gl.texParameteri(gl.TEXTURE_2D, k, val)); }
+  gl.uniform1i(U.A, 0); gl.uniform1i(U.B, 1);
+}
+function load(i, slot, done) {
+  const a = ART[i], im = new Image();
+  im.onload = () => {
+    // power-of-two copy so the texture can mirror at its edges
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; c.getContext('2d').drawImage(im, 0, 0, 2048, 2048);
+    gl.activeTexture(gl.TEXTURE0 + slot); gl.bindTexture(gl.TEXTURE_2D, tex[slot]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+    meta[slot] = { a: im.naturalWidth / im.naturalHeight, x: a.x, y: a.y }; cap.textContent = a.c + '. Drag the paint; click for another.'; done && done();
+  };
+  im.src = `img/art-${a.f}.jpg`;
+}
+const q = new URLSearchParams(location.search).get('art');
+let idx = Math.floor(Math.random() * ART.length);
+try { const last = +localStorage.getItem('paint'); if (idx === last) idx = (idx + 1) % ART.length; } catch (e) {}
+if (q) idx = Math.max(0, ART.findIndex(a => a.f === q));
+const remember = () => { try { localStorage.setItem('paint', idx); } catch (e) {} };
+
+let mx = .5, my = .5, sx = .5, sy = .5, dx = 0, dy = 0, visible = true, busy = false;
+function size() { const d = Math.min(devicePixelRatio || 1, 1.5); cv.width = hero.clientWidth * d; cv.height = hero.clientHeight * d; gl && gl.viewport(0, 0, cv.width, cv.height); }
+function frame(t) {
+  if (visible && gl) {
+    const px = sx, py = sy; sx += (mx - sx) * .12; sy += (my - sy) * .12;
+    dx += ((sx - px) * 6 - dx) * .2; dy += ((sy - py) * 6 - dy) * .2;
+    mixv += (mixTo - mixv) * .035;
+    const A = meta[0], B = meta[1];
+    gl.uniform1f(U.time, still ? 0 : t / 1000); gl.uniform1f(U.aspect, cv.width / cv.height); gl.uniform1f(U.mixAB, mixv);
+    gl.uniform1f(U.artA, A.a); gl.uniform1f(U.artB, B.a); gl.uniform2f(U.focA, A.x, A.y); gl.uniform2f(U.focB, B.x, B.y);
+    gl.uniform2f(U.mouse, sx, sy); gl.uniform2f(U.drag, dx, dy);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  requestAnimationFrame(frame);
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (gl) {
+  size(); load(idx, 0); remember(); requestAnimationFrame(frame);
+  addEventListener('resize', size);
+  new IntersectionObserver(e => visible = e[0].isIntersecting).observe(hero);
+  hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; }, { passive: true });
+  hero.addEventListener('click', (e) => {
+    if (e.target.closest('a') || busy) return; busy = true;
+    idx = (idx + 1) % ART.length; remember();
+    const to = 1 - front; load(idx, to, () => { mixTo = to; front = to; setTimeout(() => busy = false, 1600); });
+  });
+} else { hero.style.background = `center / cover url(img/art-${ART[idx].f}.jpg)`; }
+</script>
+</body>
+</html>

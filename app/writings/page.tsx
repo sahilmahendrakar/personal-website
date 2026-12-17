@@ -1,14 +1,13 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { getAllPosts } from '@/lib/native-posts';
-import {
-  isSubstackConfigured,
-  substackBaseUrl,
-  type PostData,
-} from '@/lib/substack';
-import { SubstackButton } from '@/components/SubstackLink';
-import { PostCover } from '@/components/PostCover';
 import { format, parseISO } from 'date-fns';
+import { PaintedName } from '@/components/home/PaintedName';
+import styles from '@/components/home/home.module.css';
+import { PostCover } from '@/components/PostCover';
+import { imageAspect } from '@/lib/image-aspect';
+import { SubstackButton } from '@/components/SubstackLink';
+import { getAllPosts } from '@/lib/native-posts';
+import { isSubstackConfigured, substackBaseUrl, type PostData } from '@/lib/substack';
 
 export const metadata: Metadata = {
   title: 'Writings',
@@ -23,51 +22,41 @@ export default async function BlogPage() {
   const [featured, ...rest] = posts;
 
   return (
-    <main className="min-h-screen">
-      <div className="mx-auto max-w-3xl px-6 md:px-8 py-20 md:py-28">
-        <div className="mb-12">
-          <Link
-            href="/"
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            ← Back home
+    <div className={styles.page}>
+      <div className={styles.wrap}>
+        <div className={styles.topRow}>
+          <Link href="/" className={styles.back}>
+            &larr; Sahil Mahendrakar
           </Link>
-        </div>
-
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-4">
-          <h1 className="font-serif text-4xl md:text-5xl font-semibold tracking-tight">
-            Writings
-          </h1>
           {isSubstackConfigured() && (
-            <SubstackButton
-              href={substackBaseUrl()}
-              className="shrink-0 mt-2 py-1.5 text-[0.8125rem]"
-            >
+            <SubstackButton href={substackBaseUrl()} className="py-1.5 text-[0.8125rem]">
               View on Substack
             </SubstackButton>
           )}
         </div>
-        <p className="text-muted-foreground text-lg mb-14">
-          Thoughts on building software, AI, and learning.
-        </p>
+        <div className={styles.column}>
+          <PaintedName lines={['Writing']} start="last" className={styles.title} />
+        </div>
 
-        {posts.length === 0 ? (
-          <p className="text-muted-foreground">No posts yet. Check back soon!</p>
-        ) : (
-          <>
-            <FeaturedPost post={featured} />
+        <div className={styles.posts}>
+          {posts.length === 0 ? (
+            <p className="text-muted-foreground">No posts yet. Check back soon!</p>
+          ) : (
+            <>
+              <FeaturedPost post={featured} />
 
-            {rest.length > 0 && (
-              <div className="mt-16 flex flex-col">
-                {rest.map((post) => (
-                  <PostRow key={post.id} post={post} />
-                ))}
-              </div>
-            )}
-          </>
-        )}
+              {rest.length > 0 && (
+                <div className="mt-16 flex flex-col">
+                  {rest.map((post) => (
+                    <PostRow key={post.id} post={post} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -79,6 +68,7 @@ function FeaturedPost({ post }: { post: PostData }) {
           <PostCover
             src={post.coverImage}
             className="aspect-[16/9] w-full mb-7"
+            aspect={imageAspect(post.coverImage)}
             sizes="(max-width: 768px) 100vw, 48rem"
             priority
           />
