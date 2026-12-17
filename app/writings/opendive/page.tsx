@@ -123,6 +123,7 @@ export default function OpenDivePost() {
             the rest of the sentence.
           </p>
 
+          <p>Here’s a quick demo of OpenDive:</p>
           <DemoVideo id={DEMO_VIDEO_ID} />
 
           <h2 id="different">How OpenDive is different</h2>
