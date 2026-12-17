@@ -30,6 +30,7 @@ export const metadata: Metadata = {
 };
 
 const TOC = [
+  { id: 'different', label: 'How OpenDive is different' },
   { id: 'overview', label: 'An overview of how OpenDive works' },
   { id: 'hearing', label: 'Hearing words as they are spoken' },
   { id: 'screen', label: 'Reading the screen quickly' },
@@ -102,6 +103,8 @@ export default function OpenDivePost() {
             “open Spotify and play Kind of Blue”, Spotify starts opening as soon as I say “Spotify”, while I’m still saying
             the rest of the sentence.
           </p>
+
+          <h2 id="different">How OpenDive is different</h2>
           <p>
             Voice-driven computer-use agents usually work in a loop. First, a speech-to-text model waits for me to finish
             talking and turns what I said into text. Then the agent takes a screenshot, sends it along with the text to a
