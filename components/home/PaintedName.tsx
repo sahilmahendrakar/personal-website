@@ -10,6 +10,10 @@ const ART = [
   { file: 'parasol', x: 50, y: 26 }, // Monet, Woman with a Parasol, 1875
   { file: 'almond', x: 50, y: 50 }, // Van Gogh, Almond Blossom, 1890
   { file: 'sunrise', x: 62, y: 38 }, // Monet, Impression, Sunrise, 1872
+  { file: 'redstudio', x: 50, y: 50 }, // Matisse, The Red Studio, 1911
+  { file: 'hat', x: 50, y: 35 }, // Matisse, Woman with a Hat, 1905
+  { file: 'surf', x: 50, y: 45 }, // Jan Toorop, fisherman in the surf
+  { file: 'mountains', x: 50, y: 45 }, // mountain landscape, artist unknown
 ];
 const STORAGE_KEY = 'painted-name';
 
