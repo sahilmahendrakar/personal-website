@@ -111,8 +111,8 @@ export default function OpenDivePost() {
           </p>
           <Fig
             file="figure1"
-            only="figA"
-            ratio="760 / 370"
+            only="fig1a"
+            ratio="760 / 434"
             title="The usual loop: nothing happens until the sentence ends, then each action is one trip to a large cloud model"
           />
           <p>
@@ -124,8 +124,8 @@ export default function OpenDivePost() {
           </p>
           <Fig
             file="figure1"
-            only="figB"
-            ratio="760 / 296"
+            only="fig1b"
+            ratio="760 / 434"
             title="OpenDive on the same sentence: it acts at the word Spotify and again at the word Blue, and nothing leaves the Mac"
           />
           <p>
@@ -143,6 +143,12 @@ export default function OpenDivePost() {
             exactly what should be done. OpenDive carries out the actions through macOS. If the request is particularly
             difficult and requires reasoning, Kinglet can optionally decide to hand off to a larger cloud model.
           </p>
+          <Fig
+            file="pipeline"
+            only="pipeline"
+            ratio="760 / 364"
+            title="How the parts of OpenDive fit together"
+          />
           <p>
             OpenDive uses a modular architecture, which means that any model can be swapped out. We’ll walk through every
             step in this architecture.
@@ -165,6 +171,12 @@ export default function OpenDivePost() {
             of 90 ms before the speaker finishes saying them. I wrote more about how it works in{' '}
             <Link href="/writings/earlybird">the Earlybird article</Link>.
           </p>
+          <Fig
+            file="earlybird"
+            only="earlybird"
+            ratio="760 / 304"
+            title="Earlybird shows a word before I finish saying it"
+          />
           <p>
             Earlybird enables ultra low latency STT in a model that runs on-device. If users want to optimize for accuracy
             instead of latency, they can switch out the STT model for alternatives in OpenDive.
@@ -181,6 +193,12 @@ export default function OpenDivePost() {
             items, buttons, text fields, and more through it. Reading the screen takes about 200 ms and it happens at the
             first word spoken, so it’s finished well before the user is done speaking.
           </p>
+          <Fig
+            file="screen"
+            only="screen"
+            ratio="760 / 326"
+            title="The screen as a list of things that can be pressed"
+          />
           <p>
             Working from a text representation of the screen instead of a picture helps in two ways. The list is small enough
             for a small model to read. And once Kinglet picks a candidate, OpenDive can press it directly through
@@ -250,6 +268,12 @@ export default function OpenDivePost() {
             The action model also has the final say on timing. If it answers “not yet”, nothing happens and OpenDive keeps
             listening. This means a false positive from the gate is not a problem.
           </p>
+          <Fig
+            file="kinglet"
+            only="kinglet"
+            ratio="760 / 312"
+            title="Kinglet deciding word by word"
+          />
 
           <h2 id="acting">Carrying out the action</h2>
           <p>
@@ -269,6 +293,12 @@ export default function OpenDivePost() {
             Some requests aren’t a single step on the screen, like “plan my week and book dinner on Friday”. Since Kinglet is
             only a 2B param model which runs locally, its performance is limited on open-ended tasks like that.
           </p>
+          <Fig
+            file="handoff"
+            only="handoff"
+            ratio="760 / 342"
+            title="Handing off a bigger request"
+          />
           <p>
             By default, OpenDive is local only. But if configured, Kinglet can hand off ambitious, open-ended tasks to a
             larger reasoning model. Hand-off is compatible with a variety of popular frontier models, including OpenAI and
