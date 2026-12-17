@@ -64,7 +64,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 <div class="wrap">
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
-  <figure class="csf-fig" id="kingletarch"><div class="stage"><div class="fig-title"><span class="tag no">Inside Kinglet</span><span class="tt">Two models: one decides when, one decides what</span></div><svg viewBox="0 0 760 330" role="img" aria-label="Inside Kinglet: the gate decision model, 23M, runs on every word and either says not yet or wakes the action decision model, 1.9B, with a shortlist of 16 candidate actions. The action decision model answers with one of the candidates, not yet, none of these, or hand off. Example: export this to PDF and then open my downloads, where the action model is woken twice."></svg>
+  <figure class="csf-fig" id="kingletarch"><div class="stage"><div class="fig-title"><span class="tag no">Inside Kinglet</span><span class="tt">Two models: one decides when, one decides what</span></div><svg viewBox="0 0 760 330" role="img" aria-label="Inside Kinglet: the gate decision model, 23M, runs on every word and either says not yet or wakes the action decision model, 1.9B, with a shortlist of 16 candidate actions. The action decision model answers with one of the candidates, not yet, or hand off. Example: export this to PDF and then open my downloads, where the action model is woken twice."></svg>
     <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
@@ -226,7 +226,7 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += chevD(323, 196, vDown > .97 ? 'wire-on' : 'wire');
     s += pill(285, 161, 76, 'act now', actNow ? 'on' : 'off');
     s += `<text x="371" y="158" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">passes a shortlist</text><text x="371" y="172" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">of 16 candidates</text>`;
-    // action block and its four answers
+    // action block and its three answers
     s += block(222, 196, 202, 52, 'Action decision model', '1.9B', 'only when the gate wakes it', actionOn);
     const ys = [191, 217, 243];
     s += `<path d="M424 222H436M436 191V243" class="wire"/>`;
