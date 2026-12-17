@@ -10,7 +10,6 @@ import '../earlybird/earlybird.css';
 import './opendive.css';
 
 const URL = `https://www.sahilmahendrakar.com/writings/${post.id}`;
-const REPO = 'https://github.com/sahilmahendrakar/opendive';
 // The cover is animated; link previews get the titled card. www directly so crawlers skip the redirect.
 const SHARE_IMAGE = 'https://www.sahilmahendrakar.com/writings/opendive/img/card.png';
 
@@ -98,7 +97,7 @@ export default function OpenDivePost() {
             small models running entirely on my own laptop.
           </p>
           <p>
-            <a href={REPO}>OpenDive</a> is the result. It’s an open-source app for the Mac that listens to what I say and
+            OpenDive is the result. It’s an open-source app for the Mac that listens to what I say and
             carries it out on my screen by clicking, typing, and interacting with apps. Everything runs locally. If I say
             “open Spotify and play Kind of Blue”, Spotify starts opening as soon as I say “Spotify”, while I’m still saying
             the rest of the sentence.
