@@ -111,7 +111,7 @@ export default function OpenDivePost() {
             sentence.
           </p>
           <p>
-            Recently, OpenAI launched Skydive, a feature in ChatGPT for Mac built around a similar idea. You talk, and a large
+            Recently, OpenAI launched <a href="https://openai.com/index/meet-skydive/">Skydive</a>, a feature in ChatGPT for Mac built around a similar idea. You talk, and a large
             model in the cloud watches your screen and clicks and types for you, often before you’ve finished the sentence.
             Skydive, however, is pretty expensive and built around cloud models. I wanted to see how close I could get with
             small models running entirely on my own laptop.
