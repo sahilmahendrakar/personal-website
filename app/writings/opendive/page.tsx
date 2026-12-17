@@ -5,6 +5,7 @@ import { OPENDIVE_POST as post } from '@/lib/native-posts';
 import { ReadingProgress } from '@/components/ReadingProgress';
 import { Toc } from '@/components/earlybird/Toc';
 import { PostCover } from '@/components/PostCover';
+import { TweetEmbed } from '@/components/opendive/TweetEmbed';
 import '../paradee/paradee.css';
 import '../earlybird/earlybird.css';
 import './opendive.css';
@@ -41,6 +42,9 @@ const TOC = [
 
 /** YouTube id of the demo video (the part after "v=" or "youtu.be/"). Empty hides the video. */
 const DEMO_VIDEO_ID = 'fZiF15VsVLE';
+
+/** Link to the demo post on X. When set, the post is embedded in place of the YouTube video (the video stays as the fallback if X can't load). */
+const DEMO_TWEET_URL = 'https://x.com/sahilmdkr/status/2132995615969951816';
 
 /** The demo video, served from YouTube's no-cookie domain. The frame matches the recording's 1664 x 1080 shape. */
 function DemoVideo({ id }: { id: string }) {
@@ -124,7 +128,7 @@ export default function OpenDivePost() {
           </p>
 
           <p>Here’s a demo of OpenDive:</p>
-          <DemoVideo id={DEMO_VIDEO_ID} />
+          {DEMO_TWEET_URL ? <TweetEmbed url={DEMO_TWEET_URL} fallback={<DemoVideo id={DEMO_VIDEO_ID} />} /> : <DemoVideo id={DEMO_VIDEO_ID} />}
 
           <h2 id="different">How OpenDive is different</h2>
           <p>

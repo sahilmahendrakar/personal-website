@@ -5,3 +5,11 @@
 /* Demo video: same rounded charcoal frame as the figures, in the recording's own shape so there are no black bars. */
 .od-video iframe { aspect-ratio: 1664 / 1080; height: auto; }
 .od .post-body p + .od-video { margin-top: 1.2em; }
+
+.od-tweet { display: flex; justify-content: center; min-height: 200px; }
+/* Before X's script runs: hide the bare link so the reader never sees it flash. */
+.od-tweet blockquote.twitter-tweet:not(.twitter-tweet-rendered) { visibility: hidden; margin: 0; }
+.od-tweet .twitter-tweet { margin: 0 auto !important; }
+/* X's own frame: drop the figure frame's charcoal fill and radius. */
+.od-tweet iframe { background: transparent; border-radius: 12px; }
+.od .post-body p + .od-tweet { margin-top: 1.2em; }
