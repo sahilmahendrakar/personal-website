@@ -1,4 +1,4 @@
-.page { --paper: #f6f4ee; --ink: #1d1c1a; --mute: #8b887f; --line: #e3e0d6; min-height: 100vh; min-height: 100svh; background: var(--paper); color: var(--ink); font: 400 15px/1.6 var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; overflow-x: hidden; }
+.page { --paper: var(--background); --ink: var(--foreground); --mute: var(--muted-foreground); --line: var(--muted); min-height: 100vh; min-height: 100svh; background: var(--paper); color: var(--ink); font: 400 15px/1.6 var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.006em; overflow-x: hidden; }
 
 .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px, 3vw, 36px) clamp(20px, 3.2vw, 44px); }
 .base { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
