@@ -25,6 +25,10 @@ body{font-family:var(--sans);color:#33373e;-webkit-font-smoothing:antialiased}
 body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786e;--ours:#1f6fd6}
 .csf-fig .stage{background:var(--paper);border-radius:18px;padding:22px 22px 18px}
 .csf-fig .stage svg{width:100%;height:auto;display:block;overflow:visible}
+.csf-fig .fig-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2.6% 10px;font:500 15px var(--sans);color:var(--ink-2)}
+.csf-fig .fig-title .tag{font:600 13px var(--sans);letter-spacing:.01em;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.csf-fig .fig-title .tag.no{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.csf-fig .fig-title .tag.yes{background:var(--ours);color:#10151c}
 .csf-fig .bar{position:absolute;bottom:18px;right:22px}
 .csf-fig .hint,.csf-fig .spd,.csf-fig .pl,.csf-fig .mx{display:none!important}
 .csf-fig .pp{border:1px solid var(--hair);background:none;width:30px;height:30px;color:var(--ink);cursor:pointer;border-radius:999px;place-items:center;padding:0;display:grid;opacity:.75}
@@ -61,11 +65,11 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
   <div class="sk-label">The usual loop</div>
-  <figure class="csf-fig" id="fig1a"><div class="stage"><svg viewBox="0 0 760 418" role="img" aria-label="The usual voice computer-use loop: wait for the sentence to end, transcribe, take a screenshot, send both to a large cloud model, carry out one action, and repeat"></svg>
+  <figure class="csf-fig" id="fig1a"><div class="stage"><div class="fig-title"><span class="tag no">What OpenDive doesn’t do</span><span class="tt">The usual loop: wait, screenshot, ask the cloud</span></div><svg viewBox="0 0 760 418" role="img" aria-label="The usual voice computer-use loop: wait for the sentence to end, transcribe, take a screenshot, send both to a large cloud model, carry out one action, and repeat"></svg>
     <div class="bar"><span class="hint">Schematic, not to scale · drag the bar to scrub</span><span class="ctl"></span></div></div></figure>
 
   <div class="sk-label">OpenDive</div>
-  <figure class="csf-fig" id="fig1b"><div class="stage"><svg viewBox="0 0 760 418" role="img" aria-label="OpenDive: Earlybird passes each word to Kinglet, which decides after every word whether to act, all on the Mac"></svg>
+  <figure class="csf-fig" id="fig1b"><div class="stage"><div class="fig-title"><span class="tag yes">How OpenDive works</span><span class="tt">Decide after every word, and act on my Mac</span></div><svg viewBox="0 0 760 418" role="img" aria-label="OpenDive: Earlybird passes each word to Kinglet, which decides after every word whether to act, all on the Mac"></svg>
     <div class="bar"><span class="hint">Same time scale as the figure above · drag to scrub</span><span class="ctl"></span></div></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>

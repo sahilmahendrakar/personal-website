@@ -112,7 +112,7 @@ export default function OpenDivePost() {
           <Fig
             file="figure1"
             only="fig1a"
-            ratio="760 / 434"
+            ratio="760 / 480"
             title="The usual loop: nothing happens until the sentence ends, then each action is one trip to a large cloud model"
           />
           <p>
@@ -125,7 +125,7 @@ export default function OpenDivePost() {
           <Fig
             file="figure1"
             only="fig1b"
-            ratio="760 / 434"
+            ratio="760 / 480"
             title="OpenDive on the same sentence: it acts at the word Spotify and again at the word Blue, and nothing leaves the Mac"
           />
           <p>
