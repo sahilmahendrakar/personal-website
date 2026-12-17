@@ -241,6 +241,11 @@ body {
   margin-top: 1.35em;
 }
 
+/* A paragraph that follows a list needs the same gap as one that follows a paragraph. */
+.post-body :is(ul, ol) + p {
+  margin-top: 1.35em;
+}
+
 .post-body h1,
 .post-body h2,
 .post-body h3,
@@ -249,7 +254,7 @@ body {
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
-  margin-top: 2.2em;
+  margin-top: 2em;
   margin-bottom: 0.6em;
 }
 
