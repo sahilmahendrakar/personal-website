@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     default: 'Sahil Mahendrakar',
     template: '%s | Sahil Mahendrakar',
   },
-  description: 'Building in AI infra, post-training, and alternative learning algorithms.',
+  description: 'Building in AI infra, post-training, and custom models.',
   icons: {
     icon: '/images/profile.png',
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://sahilmahendrakar.com',
     title: 'Sahil Mahendrakar',
-    description: 'Building in AI infra, post-training, and alternative learning algorithms.',
+    description: 'Building in AI infra, post-training, and custom models.',
     siteName: 'Sahil Mahendrakar',
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Sahil Mahendrakar',
-    description: 'Building in AI infra, post-training, and alternative learning algorithms.',
+    description: 'Building in AI infra, post-training, and custom models.',
     images: ['https://sahilmahendrakar.com/images/thumbnail.png'],
   },
   robots: {
