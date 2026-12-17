@@ -64,7 +64,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 <div class="wrap">
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
-  <figure class="csf-fig" id="kingletarch"><div class="stage"><div class="fig-title"><span class="tag no">Inside Kinglet</span><span class="tt">Two models: one decides when, one decides what</span></div><svg viewBox="0 0 760 330" role="img" aria-label="Inside Kinglet: the gate decision model, 23M, runs on every word and either says not yet or wakes the action decision model, 1.9B, with a shortlist of 16 candidate actions. The action decision model answers with one of the candidates, not yet, none of these, or hand off."></svg>
+  <figure class="csf-fig" id="kingletarch"><div class="stage"><div class="fig-title"><span class="tag no">Inside Kinglet</span><span class="tt">Two models: one decides when, one decides what</span></div><svg viewBox="0 0 760 330" role="img" aria-label="Inside Kinglet: the gate decision model, 23M, runs on every word and either says not yet or wakes the action decision model, 1.9B, with a shortlist of 16 candidate actions. The action decision model answers with one of the candidates, not yet, none of these, or hand off. Example: export this to PDF and then open my downloads, where the action model is woken twice."></svg>
     <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
@@ -168,12 +168,10 @@ const packet = (x, y, cls = 'layer', o = 1) => `<rect x="${(x - 11).toFixed(1)}"
 function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="${x}" y1="333" x2="${x}" y2="359" class="head"/><circle cx="${x}" cy="333" r="4.5" class="knob"/><rect x="${X0 - 10}" y="322" width="${X1 - X0 + 20}" height="44" class="hit"/>`; }
 // ---------- Inside Kinglet: the gate decision model and the action decision model ----------
 (function () {
-  const W = ['could', 'you', 'export', 'this', 'to', 'pdf', 'for', 'me'];
-  const T0 = .4, STEP = .42, ACT = 5, D = 4.8;
-  const at = i => i <= ACT ? T0 + i * STEP : 3.5 + (i - ACT - 1) * .42;
-  const ta = at(ACT);                       // the gate says act now
-  const tDown = [ta + .15, ta + .45];        // shortlist travels to the action model
-  const tAns = ta + .75, tPress = ta + .95;
+  const W = ['export', 'this', 'to', 'PDF', 'and', 'then', 'open', 'my', 'downloads'];
+  const ACTS = [{ i: 3, label: 'File  ›  Export to PDF' }, { i: 8, label: 'Open Downloads' }];
+  const T0 = .4, STEP = .42, D = 6.9;
+  const at = i => i <= 3 ? T0 + i * STEP : 3.16 + (i - 4) * STEP;
   const chev = (x, y, cls) => `<path d="M${x - 5} ${y - 4}l5 4-5 4" class="${cls}" stroke-linejoin="round"/>`;
   const chevD = (x, y, cls) => `<path d="M${x - 4} ${y - 5}l4 5 4-5" class="${cls}" stroke-linejoin="round"/>`;
   function inNode(x, y, w, title, sub, on) {
@@ -190,15 +188,21 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
   }
   function draw(t) {
     let cur = -1; W.forEach((w, i) => { if (t >= at(i)) cur = i; });
-    const gatePulse = cur >= 0 && cur <= ACT && t < at(cur) + .26;
-    const notYet = cur >= 0 && cur < ACT && t < at(cur) + .3;
-    const actNow = t >= ta + .08;
-    const vDown = easeIO(prog(t, tDown[0], tDown[1]));
-    const actionOn = t >= tDown[1] && t < tPress + .3;
-    const answered = t >= tAns, pressed = t >= tPress;
-    const st = cur < 0 ? 'Listening' : cur < ACT ? 'The gate says not yet' : !answered ? 'The gate wakes the action model' : cur < 7 ? 'Pressed, and I’m still talking' : 'Done before the sentence ends';
+    // which act (if any) is in progress: from its word until the next word arrives
+    let k = -1; ACTS.forEach((a, n) => { const end = a.i + 1 < W.length ? at(a.i + 1) : Infinity; if (t >= at(a.i) && t < end) k = n; });
+    const done = ACTS.filter((a, n) => n !== k && t >= at(a.i) + .95).length;
+    const ta = k >= 0 ? at(ACTS[k].i) : Infinity;
+    const tDown = [ta + .15, ta + .45], tAns = ta + .75, tPress = ta + .95;
+    const isAct = ACTS.some(a => a.i === cur);
+    const gatePulse = cur >= 0 && t < at(cur) + .26;
+    const notYet = cur >= 0 && !isAct && t < at(cur) + .3;
+    const actNow = k >= 0 && t >= ta + .08;
+    const vDown = k >= 0 ? easeIO(prog(t, tDown[0], tDown[1])) : 0;
+    const actionOn = k >= 0 && t >= tDown[1] && t < tPress + .3;
+    const answered = k >= 0 && t >= tAns, pressed = k >= 0 && t >= tPress;
+    const st = cur < 0 ? 'Listening' : k < 0 ? 'The gate says not yet' : !answered ? 'The gate wakes the action model' : k === 0 ? 'Pressed, and I’m still talking' : 'Two actions, done as the sentence ends';
     let s = `<text x="20" y="20" class="cap">What I say</text>`;
-    s += `<text x="96" y="20.5" font-size="15" xml:space="preserve">` + W.map((w, i) => { const on = i <= cur; return `<tspan font-weight="${i === ACT && on ? 600 : 500}" class="${on ? 't-ink' : 't-mut'}" opacity="${on ? 1 : .35}">${w}</tspan>`; }).join('<tspan> </tspan>') + `</text>`;
+    s += `<text x="96" y="20.5" font-size="15" xml:space="preserve">` + W.map((w, i) => { const on = i <= cur; return `<tspan font-weight="${ACTS.some(a => a.i === i) && on ? 700 : 500}" class="${on ? 't-ink' : 't-mut'}" opacity="${on ? 1 : .35}">${w}</tspan>`; }).join('<tspan> </tspan>') + `</text>`;
     s += `<text x="740" y="20" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     // Kinglet band
     s += `<rect x="204" y="40" width="412" height="256" rx="16" class="box"/><text x="222" y="62" font-size="13" font-weight="600" class="t-2">Kinglet</text>`;
@@ -218,7 +222,7 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     // gate -> action model
     const yb = lerp(126, 196, vDown);
     s += `<path d="M323 126V196" class="wire"/>`;
-    if (t >= tDown[0]) s += `<path d="M323 126V${yb.toFixed(1)}" class="wire-on"/>`;
+    if (k >= 0 && t >= tDown[0]) s += `<path d="M323 126V${yb.toFixed(1)}" class="wire-on"/>`;
     s += chevD(323, 196, vDown > .97 ? 'wire-on' : 'wire');
     s += pill(285, 161, 76, 'act now', actNow ? 'on' : 'off');
     s += `<text x="371" y="158" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">passes a shortlist</text><text x="371" y="172" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">of 16 candidates</text>`;
@@ -228,12 +232,12 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += `<path d="M424 222H436M436 191V269" class="wire"/>`;
     ys.forEach(y => { s += `<path d="M436 ${y}H448" class="wire"/>`; });
     if (answered) s += `<path d="M424 222H436V191H448" class="wire-on" stroke-linejoin="round"/>`;
-    s += answered ? pill(448, 191, 152, 'File  ›  Export to PDF', 'ours') : pill(448, 191, 152, 'one of the candidates', 'off');
+    s += answered ? pill(448, 191, 152, ACTS[k].label, 'ours') : pill(448, 191, 152, 'one of the candidates', 'off');
     s += pill(448, 217, 60, 'not yet', 'off') + pill(448, 243, 96, 'none of these', 'off') + pill(448, 269, 70, 'hand off', 'off');
     // out of the band: press it
     const pOn = pressed ? 'wire-on' : 'wire';
     s += `<path d="M600 191H640" class="${pOn}"/>` + chev(639, 191, pOn);
-    s += `<rect x="640" y="171" width="100" height="40" rx="10" class="${pressed ? 'store-on' : 'store'}"/><text x="654" y="189" font-size="13.5" font-weight="600" class="t-ink">Press it</text><text x="654" y="203" font-size="11.5" class="${pressed ? 't-ours' : 't-mut'}">${pressed ? 'pressed' : 'through macOS'}</text>`;
+    s += `<rect x="640" y="171" width="100" height="40" rx="10" class="${pressed ? 'store-on' : 'store'}"/><text x="654" y="189" font-size="13.5" font-weight="600" class="t-ink">Press it</text><text x="654" y="203" font-size="11.5" class="${pressed ? 't-ours' : 't-mut'}">${pressed ? 'action ' + (k + 1) + ' of 2' : done ? done + ' of 2 pressed' : 'through macOS'}</text>`;
     // caption
     s += `<text x="20" y="318" font-size="12.5" class="t-mut">The action model has the final say on timing.</text>`;
     return s;
