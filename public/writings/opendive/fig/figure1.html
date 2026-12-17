@@ -183,7 +183,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     let s = `<defs><pattern id="hat1a" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern></defs>`;
     s += sentence(t);
     const st = k === 'wait' ? (t < S_END ? 'Listening. Nothing happens yet' : 'Making sure I’m done talking') : k === 'stt' ? 'Trip 1: transcribing' : k === 'shot' ? `Trip ${trip}: taking a screenshot` : k === 'model' ? `Trip ${trip}: waiting on the cloud model` : k === 'act' ? `Trip ${trip}: one action` : 'Done, after 2 trips around the loop';
-    s += `<text x="740" y="22" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     s += `<text x="12" y="86" class="cap">On my Mac</text><rect x="12" y="96" width="330" height="206" rx="12" class="box"/>`;
     s += `<text x="430" y="86" class="cap">In the cloud</text><rect x="430" y="96" width="310" height="206" rx="12" class="box"/>`;
     // wires inside the Mac
@@ -240,7 +239,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     const read = (t >= .15 && t < .42) || (t >= 1.3 && t < 1.52);
     let s = sentence(t);
     const st = t < 1.05 ? 'Listening, and deciding after every word' : t < 1.27 ? 'Opening Spotify' : t < 2.6 ? 'Spotify is open, and I’m still talking' : t < 2.82 ? 'Playing Kind of Blue' : 'Done as the sentence ends';
-    s += `<text x="740" y="22" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     s += `<text x="12" y="86" class="cap">On my Mac</text><rect x="12" y="96" width="578" height="206" rx="12" class="box"/>`;
     s += `<text x="616" y="86" class="cap">In the cloud</text><rect x="616" y="96" width="124" height="206" rx="12" class="box-off"/><text x="678" y="192" font-size="14" font-weight="600" text-anchor="middle" class="t-mut">Not used</text><text x="678" y="211" class="t-mut" font-size="11" text-anchor="middle">hand-off is optional,</text><text x="678" y="224" class="t-mut" font-size="11" text-anchor="middle">off by default</text>`;
     // wires

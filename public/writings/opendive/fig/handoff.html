@@ -193,7 +193,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     const stepsDone = done ? NR : inLoop ? k + (act ? 1 : 0) : 0;
     let s = say(t);
     const st = t < T_END ? 'Listening' : t < T_H ? 'Too big for one step' : t < R0 ? 'Kinglet hands off' : done ? 'Task done' : up ? `Step ${k + 1}: OpenDive sends what’s on screen` : think ? `Step ${k + 1}: the model picks one action` : back ? `Step ${k + 1}: one action comes back` : `Step ${k + 1}: OpenDive carries it out`;
-    s += `<text x="740" y="22" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     s += `<text x="12" y="86" class="cap">On my Mac</text><rect x="12" y="96" width="388" height="190" rx="12" class="box"/>`;
     s += `<text x="520" y="86" class="cap">In the cloud, only if I turn it on</text><rect x="520" y="96" width="228" height="190" rx="12" class="box-off"/>`;
     // Kinglet -> one step (stays local, quiet)

@@ -184,7 +184,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     const waking = ACTS.some(i => t >= at(i) && t < at(i) + .3);
     let s = `<text x="20" y="16" class="cap">What I say</text>`;
     const st = cur < 0 ? 'Listening' : waking ? 'The gate wakes the action model' : done === 0 ? 'The gate says not yet' : done === 1 ? 'Volume is down, and I’m still talking' : done === 2 ? 'Music paused, and I’m still talking' : 'All three done as the sentence ends';
-    s += `<text x="740" y="16" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     // words
     TR.forEach((r, i) => {
       const on = i <= cur, v = on ? easeIO(prog(t, at(i), at(i) + .18)) : 0;

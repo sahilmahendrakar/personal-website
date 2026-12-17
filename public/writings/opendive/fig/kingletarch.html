@@ -203,7 +203,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     const st = cur < 0 ? 'Listening' : k < 0 ? 'The gate says not yet' : !answered ? 'The gate wakes the action model' : k === 0 ? 'Pressed, and I’m still talking' : 'Two actions, done as the sentence ends';
     let s = `<text x="20" y="20" class="cap">What I say</text>`;
     s += `<text x="96" y="20.5" font-size="15" xml:space="preserve">` + W.map((w, i) => { const on = i <= cur; return `<tspan font-weight="${ACTS.some(a => a.i === i) && on ? 700 : 500}" class="${on ? 't-ink' : 't-mut'}" opacity="${on ? 1 : .35}">${w}</tspan>`; }).join('<tspan> </tspan>') + `</text>`;
-    s += `<text x="740" y="20" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     // Kinglet band
     s += `<rect x="204" y="40" width="412" height="256" rx="16" class="box"/><text x="222" y="62" font-size="13" font-weight="600" class="t-2">Kinglet</text>`;
     // inputs

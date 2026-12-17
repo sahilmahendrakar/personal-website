@@ -25,6 +25,10 @@ body{font-family:var(--sans);color:#33373e;-webkit-font-smoothing:antialiased}
 body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786e;--ours:#1f6fd6}
 .csf-fig .stage{background:var(--paper);border-radius:18px;padding:22px 22px 18px}
 .csf-fig .stage svg{width:100%;height:auto;display:block;overflow:visible}
+.csf-fig .fig-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2.6% 10px;font:500 15px var(--sans);color:var(--ink-2)}
+.csf-fig .fig-title .tag{font:600 13px var(--sans);letter-spacing:.01em;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.csf-fig .fig-title .tag.no{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.csf-fig .fig-title .tag.yes{background:var(--ours);color:#10151c}
 .csf-fig .bar{position:absolute;bottom:18px;right:22px}
 .csf-fig .hint,.csf-fig .spd,.csf-fig .pl,.csf-fig .mx{display:none!important}
 .csf-fig .pp{border:1px solid var(--hair);background:none;width:30px;height:30px;color:var(--ink);cursor:pointer;border-radius:999px;place-items:center;padding:0;display:grid;opacity:.75}
@@ -177,7 +181,6 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     const tp = Math.min(t, T1), S = W[1], eS = S.b - LEAD;
     let s = `<text x="20" y="16" class="cap">I say “open Spotify”</text>`;
     const st = t < W[0].a ? 'Listening' : t < eS ? 'Hearing each word as I say it' : t < S.b ? 'Earlybird has “Spotify”, and I’m still saying it' : 'I finish saying “Spotify”';
-    s += `<text x="740" y="16" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     // rows
     s += `<rect x="20" y="62" width="720" height="72" rx="12" class="box"/><text x="36" y="95" font-size="14" font-weight="600" class="t-ink">My voice</text><text x="36" y="111" class="t-mut" font-size="11.5">as I speak</text>`;
     s += `<rect x="20" y="146" width="720" height="60" rx="12" class="box"/><text x="36" y="173" font-size="14" font-weight="600" class="t-ink">Earlybird</text><text x="36" y="189" class="t-mut" font-size="11.5">29M, on my Mac</text>`;
