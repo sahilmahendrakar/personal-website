@@ -13,19 +13,25 @@ interface PostCoverProps {
   className?: string;
   sizes: string;
   priority?: boolean;
+  /**
+   * Width / height of the picture. When given, the frame takes the picture's
+   * own proportions, so nothing is cropped.
+   */
+  aspect?: number;
 }
 
 /**
  * A post's Substack cover image (its social preview), framed consistently
  * across the writings index, the home page preview, and the post itself.
  */
-export function PostCover({ src, alt = '', className, sizes, priority }: PostCoverProps) {
+export function PostCover({ src, alt = '', className, sizes, priority, aspect }: PostCoverProps) {
   return (
     <div
       className={cn(
         'relative shrink-0 overflow-hidden rounded-xl bg-muted ring-1 ring-border',
         className
       )}
+      style={aspect ? { aspectRatio: aspect } : undefined}
     >
       <Image
         src={src}

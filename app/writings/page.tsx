@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { PaintedName } from '@/components/home/PaintedName';
 import styles from '@/components/home/home.module.css';
 import { PostCover } from '@/components/PostCover';
+import { imageAspect } from '@/lib/image-aspect';
 import { SubstackButton } from '@/components/SubstackLink';
 import { getAllPosts } from '@/lib/native-posts';
 import { isSubstackConfigured, substackBaseUrl, type PostData } from '@/lib/substack';
@@ -33,7 +34,9 @@ export default async function BlogPage() {
             </SubstackButton>
           )}
         </div>
-        <PaintedName lines={['Writing']} start="last" className={styles.title} />
+        <div className={styles.column}>
+          <PaintedName lines={['Writing']} start="last" className={styles.title} />
+        </div>
 
         <div className={styles.posts}>
           {posts.length === 0 ? (
@@ -65,6 +68,7 @@ function FeaturedPost({ post }: { post: PostData }) {
           <PostCover
             src={post.coverImage}
             className="aspect-[16/9] w-full mb-7"
+            aspect={imageAspect(post.coverImage)}
             sizes="(max-width: 768px) 100vw, 48rem"
             priority
           />
@@ -104,7 +108,8 @@ function PostRow({ post }: { post: PostData }) {
         {post.coverImage && (
           <PostCover
             src={post.coverImage}
-            className="aspect-[4/3] w-24 sm:w-36 mt-1"
+            className="aspect-[16/9] w-28 sm:w-40 mt-1"
+            aspect={imageAspect(post.coverImage)}
             sizes="(max-width: 640px) 96px, 144px"
           />
         )}
