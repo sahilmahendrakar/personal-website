@@ -4,16 +4,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import styles from './home.module.css';
 
-/** Public-domain paintings shown through the letters; x/y is the focal point. */
-const ART = [
+/**
+ * Paintings shown through the letters; x/y is the focal point.
+ * `fit` zooms out as far as the letters allow, showing the painting's full width.
+ */
+const ART: { file: string; x: number; y: number; fit?: boolean }[] = [
   { file: 'lilies', x: 50, y: 55 }, // Monet, Water Lilies, 1906
   { file: 'parasol', x: 50, y: 26 }, // Monet, Woman with a Parasol, 1875
   { file: 'almond', x: 50, y: 50 }, // Van Gogh, Almond Blossom, 1890
   { file: 'sunrise', x: 62, y: 38 }, // Monet, Impression, Sunrise, 1872
-  { file: 'redstudio', x: 50, y: 50 }, // Matisse, The Red Studio, 1911
-  { file: 'hat', x: 50, y: 35 }, // Matisse, Woman with a Hat, 1905
-  { file: 'surf', x: 50, y: 45 }, // Jan Toorop, fisherman in the surf
-  { file: 'mountains', x: 50, y: 45 }, // mountain landscape, artist unknown
+  { file: 'redstudio', x: 50, y: 50, fit: true }, // Matisse, The Red Studio, 1911
+  { file: 'hat', x: 50, y: 35, fit: true }, // Matisse, Woman with a Hat, 1905
+  { file: 'surf', x: 50, y: 45, fit: true }, // Jan Toorop, fisherman in the surf
+  { file: 'mountains', x: 50, y: 45, fit: true }, // mountain landscape, artist unknown
 ];
 const STORAGE_KEY = 'painted-name';
 
@@ -97,6 +100,7 @@ export function PaintedName({ lines, start = 'random', className }: PaintedNameP
               '--art': `url(/images/art/${art.file}.jpg)`,
               '--px': `${art.x}%`,
               '--py': `${art.y}%`,
+              ...(art.fit && { '--size': 'cover' }),
             } as React.CSSProperties)
           : undefined
       }
