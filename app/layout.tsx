@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     default: 'Sahil Mahendrakar',
     template: '%s | Sahil Mahendrakar',
   },
-  description: 'Building in stealth. Previously agentic AI at AWS.',
+  description: 'Building in AI infra, post-training, and alternative learning algorithms.',
   icons: {
     icon: '/images/profile.png',
   },
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://sahilmahendrakar.com',
     title: 'Sahil Mahendrakar',
-    description: 'Building in stealth. Previously agentic AI at AWS.',
+    description: 'Building in AI infra, post-training, and alternative learning algorithms.',
     siteName: 'Sahil Mahendrakar',
     images: [
       {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Sahil Mahendrakar',
-    description: 'Building in stealth. Previously agentic AI at AWS.',
+    description: 'Building in AI infra, post-training, and alternative learning algorithms.',
     images: ['https://sahilmahendrakar.com/images/thumbnail.png'],
   },
   robots: {

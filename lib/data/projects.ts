@@ -168,3 +168,8 @@ export const projects: Project[] = [
     image: '/images/Waves-thumbnail.png',
   },
 ];
+
+/** Where a project's card points: its live site, else its repository. */
+export function projectHref(project: Project): string {
+  return project.links.live ?? project.links.github ?? project.links.demo ?? `/projects/${project.id}`;
+}
