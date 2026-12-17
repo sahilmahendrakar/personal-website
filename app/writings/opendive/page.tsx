@@ -40,7 +40,7 @@ const TOC = [
 ];
 
 /** YouTube id of the demo video (the part after "v=" or "youtu.be/"). Empty hides the video. */
-const DEMO_VIDEO_ID = '';
+const DEMO_VIDEO_ID = 'fZiF15VsVLE';
 
 /** The demo video, served from YouTube's no-cookie domain. The frame matches the recording's 1664 x 1080 shape. */
 function DemoVideo({ id }: { id: string }) {
