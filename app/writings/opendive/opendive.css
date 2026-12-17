@@ -2,3 +2,6 @@
 .od-fig { margin: 2em 0; }
 .od-fig iframe { display: block; width: 100%; border: 0; border-radius: 18px; background: #1c1c1e; }
 .od .post-body p + .od-fig, .od .post-body .od-fig + p { margin-top: 1.8em; }
+/* Demo video: same rounded charcoal frame as the figures, in the recording's own shape so there are no black bars. */
+.od-video iframe { aspect-ratio: 1664 / 1080; height: auto; }
+.od .post-body p + .od-video { margin-top: 1.2em; }
