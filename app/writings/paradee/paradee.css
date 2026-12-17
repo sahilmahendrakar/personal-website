@@ -24,7 +24,7 @@
 .pd-col.post-body + .pd-col.post-body,
 .pd-band + .pd-col,
 .pd-side + .pd-col { margin-top: 2.5rem; }
-.pd .post-body h2 { margin-top: 3em; }
+.pd .post-body h2 { margin-top: 2.5em; }
 .pd .post-body > h2:first-child { margin-top: 0; }
 
 /* Audio clips */

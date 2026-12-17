@@ -1,0 +1,4 @@
+/* OpenDive post: animated figures are self-contained pages under /writings/opendive/fig, framed here. */
+.od-fig { margin: 2em 0; }
+.od-fig iframe { display: block; width: 100%; border: 0; border-radius: 18px; background: #1c1c1e; }
+.od .post-body p + .od-fig, .od .post-body .od-fig + p { margin-top: 1.8em; }
