@@ -137,7 +137,7 @@ function parseItem(item: ParsedItem): PostData {
     contentHtml: content,
     substackUrl: link,
     readingMinutes: estimateReadingMinutes(content),
-    coverImage: coverImageOf(item),
+    coverImage: leadingGifOf(content) ?? coverImageOf(item),
   };
 }
 
@@ -155,6 +155,22 @@ function coverImageOf(item: ParsedItem): string | undefined {
     (e) => e?.['@_url'] && (e['@_type'] ?? '').startsWith('image/')
   );
   return image?.['@_url'];
+}
+
+/**
+ * The feed's enclosure is Substack's social preview: a static card with the
+ * title drawn on it. When a post opens with an animated figure, that figure is
+ * the better cover, matching the animated covers of the posts written for this
+ * site. Substack proxies body images through its resizer, so the original S3
+ * address is recovered from the proxied one.
+ */
+function leadingGifOf(html: string): string | undefined {
+  const src = html.match(/<img[^>]*?\ssrc="([^"]+)"/i)?.[1];
+  if (!src) return undefined;
+  const original = decodeURIComponent(src).match(
+    /https:\/\/substack-post-media\.s3\.amazonaws\.com\/[^\s"']+?\.gif/i
+  )?.[0];
+  return original;
 }
 
 /**
