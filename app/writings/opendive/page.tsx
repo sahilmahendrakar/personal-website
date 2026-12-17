@@ -39,6 +39,26 @@ const TOC = [
   { id: 'next-steps', label: 'Next steps' },
 ];
 
+/** YouTube id of the demo video (the part after "v=" or "youtu.be/"). Empty hides the video. */
+const DEMO_VIDEO_ID = '';
+
+/** The demo video, served from YouTube's no-cookie domain. The frame matches the recording's 1664 x 1080 shape. */
+function DemoVideo({ id }: { id: string }) {
+  if (!id) return null;
+  return (
+    <figure className="od-fig od-video">
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1`}
+        title="OpenDive demo"
+        loading="lazy"
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </figure>
+  );
+}
+
 /** One animated figure: a self-contained page in public/writings/opendive/fig, shown in a frame. */
 function Fig({ file, only, ratio, title }: { file: string; only: string; ratio: string; title: string }) {
   return (
@@ -102,6 +122,8 @@ export default function OpenDivePost() {
             “open Spotify and play Kind of Blue”, Spotify starts opening as soon as I say “Spotify”, while I’m still saying
             the rest of the sentence.
           </p>
+
+          <DemoVideo id={DEMO_VIDEO_ID} />
 
           <h2 id="different">How OpenDive is different</h2>
           <p>
