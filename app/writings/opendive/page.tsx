@@ -274,6 +274,12 @@ export default function OpenDivePost() {
             ratio="760 / 312"
             title="Kinglet deciding word by word"
           />
+          <Fig
+            file="kingletarch"
+            only="kingletarch"
+            ratio="760 / 396"
+            title="Inside Kinglet: the gate decision model and the action decision model"
+          />
 
           <h2 id="acting">Carrying out the action</h2>
           <p>
