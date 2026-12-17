@@ -108,8 +108,7 @@ function PostRow({ post }: { post: PostData }) {
         {post.coverImage && (
           <PostCover
             src={post.coverImage}
-            className="aspect-[16/9] w-28 sm:w-40 mt-1"
-            aspect={imageAspect(post.coverImage)}
+            className="aspect-[4/3] w-24 sm:w-36 mt-1"
             sizes="(max-width: 640px) 96px, 144px"
           />
         )}
