@@ -25,6 +25,10 @@ body{font-family:var(--sans);color:#33373e;-webkit-font-smoothing:antialiased}
 body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786e;--ours:#1f6fd6}
 .csf-fig .stage{background:var(--paper);border-radius:18px;padding:22px 22px 18px}
 .csf-fig .stage svg{width:100%;height:auto;display:block;overflow:visible}
+.csf-fig .fig-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2.6% 10px;font:500 15px var(--sans);color:var(--ink-2)}
+.csf-fig .fig-title .tag{font:600 13px var(--sans);letter-spacing:.01em;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.csf-fig .fig-title .tag.no{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.csf-fig .fig-title .tag.yes{background:var(--ours);color:#10151c}
 .csf-fig .bar{position:absolute;bottom:18px;right:22px}
 .csf-fig .hint,.csf-fig .spd,.csf-fig .pl,.csf-fig .mx{display:none!important}
 .csf-fig .pp{border:1px solid var(--hair);background:none;width:30px;height:30px;color:var(--ink);cursor:pointer;border-radius:999px;place-items:center;padding:0;display:grid;opacity:.75}
@@ -60,7 +64,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 <div class="wrap">
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
-  <figure class="csf-fig" id="kinglet"><div class="stage"><svg viewBox="0 0 760 292" role="img" aria-label="Kinglet on the sentence could you export this to pdf for me: the gate checks every word, wakes the action model at pdf, the sixth of eight words, and the action model presses File, Export to PDF before the sentence ends"></svg>
+  <figure class="csf-fig" id="kinglet"><div class="stage"><div class="fig-title"><span class="tag no">Kinglet, word by word</span><span class="tt">The gate checks every word and wakes the action model three times</span></div><svg viewBox="0 0 760 292" role="img" aria-label="Kinglet on the sentence turn the volume down, pause the music and open Notes: the gate checks every word and wakes the action model three times, at down, at music and at Notes, and each action is pressed on that word"></svg>
     <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
@@ -162,49 +166,63 @@ function screen(x, y, w, h, state, flash, t) {
 }
 const packet = (x, y, cls = 'layer', o = 1) => `<rect x="${(x - 11).toFixed(1)}" y="${y - 5}" width="22" height="10" rx="2" class="${cls}" opacity="${o}"/>`;
 function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="${x}" y1="333" x2="${x}" y2="359" class="head"/><circle cx="${x}" cy="333" r="4.5" class="knob"/><rect x="${X0 - 10}" y="322" width="${X1 - X0 + 20}" height="44" class="hit"/>`; }
-// ---------- Kinglet, word by word (real blind-v1 trace obsidian-10) ----------
+// ---------- Kinglet, word by word (illustrative sentence picked by Sahil; no recorded trace, so no numbers) ----------
 (function () {
-  // w = word, wake = the gate woke the action model, after = spoken after the action (no model data)
-  const TR = [{ w: 'could' }, { w: 'you' }, { w: 'export' }, { w: 'this' }, { w: 'to' }, { w: 'pdf', wake: true, p: 0.998 }, { w: 'for', after: true }, { w: 'me', after: true }];
-  const T0 = .4, STEP = .5, D = 4.7, ACT = 5, CX0 = 178, CW = 71;
-  const at = i => T0 + i * STEP, cx = i => CX0 + i * CW;
+  // w = word, act = the gate wakes the action model here and this candidate is pressed
+  const TR = [{ w: 'turn' }, { w: 'the' }, { w: 'volume' }, { w: 'down,', act: 'Volume down', pw: 104 }, { w: 'pause' }, { w: 'the' }, { w: 'music', act: 'Play or pause media', pw: 150 }, { w: 'and' }, { w: 'open' }, { w: 'Notes', act: 'Open Notes', pw: 96 }];
+  const WW = [38, 30, 62, 50, 52, 30, 52, 34, 42, 52], XL = 162, XR = 734;
+  const GAP = (XR - XL - WW.reduce((a, b) => a + b, 0)) / (WW.length - 1);
+  const CX = []; { let x = XL; WW.forEach((w, i) => { CX.push(x + w / 2); x += w + GAP; }); }
+  const T0 = .4, STEP = .5, D = 5.9;
+  const at = i => T0 + i * STEP, cx = i => CX[i];
+  const ACTS = TR.map((r, i) => r.act ? i : -1).filter(i => i >= 0);
+  // pill centre, kept inside the row
+  const pcx = i => Math.min(cx(i), 732 - TR[i].pw / 2);
   function draw(t) {
     let cur = -1; TR.forEach((r, i) => { if (t >= at(i)) cur = i; });
-    const ta = at(ACT), acted = t >= ta + .3;
+    const done = ACTS.filter(i => t >= at(i) + .3).length;
+    const waking = ACTS.some(i => t >= at(i) && t < at(i) + .3);
     let s = `<text x="20" y="16" class="cap">What I say</text>`;
-    const st = cur < 0 ? 'Listening' : cur < ACT ? 'The gate says not yet' : !acted ? 'The gate wakes the action model' : cur < 7 ? 'Pressed, and I’m still talking' : 'Done before the sentence ends';
+    const st = cur < 0 ? 'Listening' : waking ? 'The gate wakes the action model' : done === 0 ? 'The gate says not yet' : done === 1 ? 'Volume is down, and I’m still talking' : done === 2 ? 'Music paused, and I’m still talking' : 'All three done as the sentence ends';
     s += `<text x="740" y="16" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     // words
     TR.forEach((r, i) => {
       const on = i <= cur, v = on ? easeIO(prog(t, at(i), at(i) + .18)) : 0;
-      s += `<text x="${cx(i)}" y="${(60 - 3 * (1 - v) * (on ? 1 : 0)).toFixed(1)}" font-size="21" font-weight="${i === ACT && on ? 600 : 500}" text-anchor="middle" class="${on ? 't-ink' : 't-mut'}" opacity="${on ? (r.after ? .55 : 1) : .32}">${r.w}</text>`;
+      s += `<text x="${cx(i).toFixed(1)}" y="${(60 - 3 * (1 - v) * (on ? 1 : 0)).toFixed(1)}" font-size="18" font-weight="${r.act && on ? 600 : 500}" text-anchor="middle" class="${on ? 't-ink' : 't-mut'}" opacity="${on ? 1 : .32}">${r.w}</text>`;
     });
     // rows
     s += `<rect x="20" y="84" width="720" height="56" rx="12" class="box"/><text x="36" y="108" font-size="14" font-weight="600" class="t-ink">Gate</text><text x="36" y="124" class="t-mut" font-size="11.5">every word</text>`;
     s += `<rect x="20" y="152" width="720" height="68" rx="12" class="box"/><text x="36" y="182" font-size="14" font-weight="600" class="t-ink">Action model</text><text x="36" y="198" class="t-mut" font-size="11.5">only when woken</text>`;
     // gate ticks
     TR.forEach((r, i) => {
-      const x = cx(i);
-      if (r.after) { if (i <= cur) s += `<line x1="${x - 7}" y1="112" x2="${x + 7}" y2="112" stroke="var(--hair)" stroke-width="2" stroke-linecap="round"/>`; return; }
+      const x = cx(i).toFixed(1), ta = at(i);
       if (i > cur) { s += `<circle cx="${x}" cy="112" r="3.5" fill="none" stroke="var(--hair)" stroke-width="1.2"/>`; return; }
-      const v = easeIO(prog(t, at(i), at(i) + .2));
-      if (r.wake) s += `<circle cx="${x}" cy="112" r="${(4 + 5 * v).toFixed(1)}" fill="var(--ink)"/><circle cx="${x}" cy="112" r="${(9 + 8 * prog(t, ta, ta + .5)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="${(1 - prog(t, ta, ta + .5)).toFixed(2)}"/>`;
+      const v = easeIO(prog(t, ta, ta + .2));
+      if (r.act) s += `<circle cx="${x}" cy="112" r="${(4 + 5 * v).toFixed(1)}" fill="var(--ink)"/><circle cx="${x}" cy="112" r="${(9 + 8 * prog(t, ta, ta + .5)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity="${(1 - prog(t, ta, ta + .5)).toFixed(2)}"/>`;
       else s += `<circle cx="${x}" cy="112" r="4" fill="var(--muted)" opacity="${(.35 + .55 * v).toFixed(2)}"/>`;
     });
-    // action model row: not asked for the first five words
-    const xa = cx(0) - 20, xb = cx(ACT - 1) + 8, na = cur >= 0 ? 1 : .5;
-    s += `<line x1="${xa}" y1="186" x2="${xb}" y2="186" stroke="var(--hair)" stroke-width="1.4" stroke-dasharray="2 6" stroke-linecap="round"/><rect x="${(xa + xb) / 2 - 36}" y="176" width="72" height="20" fill="var(--band)"/><text x="${(xa + xb) / 2}" y="190" class="t-mut" font-size="12" text-anchor="middle" opacity="${na}">not asked</text>`;
-    // wake arrow and the answer
-    const x6 = cx(ACT);
-    if (t >= ta) { const v = easeIO(prog(t, ta + .05, ta + .3)), y2 = lerp(123, 160, v); s += `<line x1="${x6}" y1="123" x2="${x6}" y2="${y2.toFixed(1)}" class="wire-on"/>`; if (v > .95) s += `<path d="M${x6 - 4} 156l4 5 4-5" class="wire-on" stroke-linejoin="round"/>`; }
-    if (acted) {
-      const v = easeIO(prog(t, ta + .3, ta + .5));
-      s += `<g opacity="${v.toFixed(2)}"><rect x="${x6 - 76}" y="166" width="152" height="30" rx="15" class="fillc"/><text x="${x6}" y="186" font-size="13.5" font-weight="700" text-anchor="middle" class="t-paper">File  ›  Export to PDF</text><text x="${x6}" y="212" class="t-mut" font-size="11" text-anchor="middle">99.8% sure</text></g>`;
-    }
-    // words after the action
-    if (cur >= 6) { const xm = (cx(6) + cx(7)) / 2; s += `<text x="${xm + 28}" y="126" class="t-mut" font-size="11" text-anchor="middle" opacity="0"> </text><text x="${cx(7) + 2}" y="182" class="t-mut" font-size="11" text-anchor="middle">already</text><text x="${cx(7) + 2}" y="195" class="t-mut" font-size="11" text-anchor="middle">pressed</text>`; }
+    // action model row: not asked between the wakes
+    const na = cur >= 0 ? 1 : .5;
+    const seg = (xa, xb) => `<line x1="${xa.toFixed(1)}" y1="186" x2="${xb.toFixed(1)}" y2="186" stroke="var(--hair)" stroke-width="1.4" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+    const p0 = pcx(ACTS[0]) - TR[ACTS[0]].pw / 2, p1a = pcx(ACTS[0]) + TR[ACTS[0]].pw / 2, p1b = pcx(ACTS[1]) - TR[ACTS[1]].pw / 2;
+    const xa = cx(0) - 16, xb = p0 - 12, xm = (xa + xb) / 2;
+    s += seg(xa, xb) + `<rect x="${(xm - 36).toFixed(1)}" y="176" width="72" height="20" fill="var(--band)"/><text x="${xm.toFixed(1)}" y="190" class="t-mut" font-size="12" text-anchor="middle" opacity="${na}">not asked</text>`;
+    s += seg(p1a + 12, p1b - 12);
+    // wake arrows and the answers
+    ACTS.forEach(i => {
+      const ta = at(i), x = cx(i), r = TR[i];
+      if (t < ta) return;
+      const v = easeIO(prog(t, ta + .05, ta + .3)), y2 = lerp(123, 160, v);
+      s += `<line x1="${x.toFixed(1)}" y1="123" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" class="wire-on"/>`;
+      if (v > .95) s += `<path d="M${(x - 4).toFixed(1)} 156l4 5 4-5" class="wire-on" stroke-linejoin="round"/>`;
+      if (t >= ta + .3) {
+        const o = easeIO(prog(t, ta + .3, ta + .5)), c = pcx(i);
+        s += `<g opacity="${o.toFixed(2)}"><rect x="${(c - r.pw / 2).toFixed(1)}" y="166" width="${r.pw}" height="30" rx="15" class="fillc"/><text x="${c.toFixed(1)}" y="186" font-size="12.5" font-weight="700" text-anchor="middle" class="t-paper">${r.act}</text></g>`;
+      }
+    });
     // caption and legend
-    s += `<text x="20" y="250" font-size="14" font-weight="600" class="${acted ? 't-ink' : 't-mut'}" opacity="${acted ? 1 : .45}">Acts on word 6 of 8, before the sentence ends</text>`;
+    const all = done === ACTS.length;
+    s += `<text x="20" y="250" font-size="14" font-weight="600" class="${all ? 't-ink' : 't-mut'}" opacity="${all ? 1 : .45}">Three actions in one sentence, each pressed on the word that makes it clear</text>`;
     s += `<circle cx="25" cy="276" r="4" fill="var(--muted)" opacity=".9"/><text x="36" y="280" class="t-mut" font-size="11.5">gate says not yet</text><circle cx="160" cy="276" r="5.5" fill="var(--ink)"/><text x="172" y="280" class="t-mut" font-size="11.5">gate wakes the action model</text><rect x="345" y="271" width="18" height="10" rx="5" class="fillc"/><text x="370" y="280" class="t-mut" font-size="11.5">action pressed</text>`;
     return s;
   }

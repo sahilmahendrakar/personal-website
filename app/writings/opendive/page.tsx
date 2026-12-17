@@ -37,7 +37,6 @@ const TOC = [
   { id: 'acting', label: 'Carrying out the action' },
   { id: 'hand-off', label: 'Handing off bigger requests' },
   { id: 'next-steps', label: 'Next steps' },
-  { id: 'links', label: 'Links' },
 ];
 
 /** One animated figure: a self-contained page in public/writings/opendive/fig, shown in a frame. */
@@ -146,7 +145,7 @@ export default function OpenDivePost() {
           <Fig
             file="pipeline"
             only="pipeline"
-            ratio="760 / 364"
+            ratio="760 / 410"
             title="How the parts of OpenDive fit together"
           />
           <p>
@@ -271,8 +270,8 @@ export default function OpenDivePost() {
           <Fig
             file="kinglet"
             only="kinglet"
-            ratio="760 / 312"
-            title="Kinglet deciding word by word"
+            ratio="760 / 360"
+            title="Kinglet deciding word by word, three actions in one sentence"
           />
           <Fig
             file="kingletarch"
@@ -302,7 +301,7 @@ export default function OpenDivePost() {
           <Fig
             file="handoff"
             only="handoff"
-            ratio="760 / 342"
+            ratio="760 / 392"
             title="Handing off a bigger request"
           />
           <p>
@@ -328,20 +327,6 @@ export default function OpenDivePost() {
               <strong>Pointing and clicking anywhere.</strong> Today Kinglet can only act on what an app reports to
               Accessibility. I want to pair Kinglet with a VLA model for point-and-click functionality, so OpenDive can act on
               whatever is on the screen.
-            </li>
-          </ul>
-
-          <h2 id="links">Links</h2>
-          <ul>
-            <li>
-              Code: <a href={REPO}>GitHub</a>
-            </li>
-            <li>
-              Speech model: <a href="https://huggingface.co/sahilmahendrakar/Earlybird-29M">Earlybird</a> (
-              <Link href="/writings/earlybird">post</Link>, <a href="https://arxiv.org/abs/2611.14421">paper</a>)
-            </li>
-            <li>
-              The action model is built on <a href="https://huggingface.co/LiquidAI/d1-2B">d1-2B</a> by Liquid AI
             </li>
           </ul>
         </div>

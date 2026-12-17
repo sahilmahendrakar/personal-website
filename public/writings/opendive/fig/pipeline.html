@@ -25,6 +25,10 @@ body{font-family:var(--sans);color:#33373e;-webkit-font-smoothing:antialiased}
 body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786e;--ours:#1f6fd6}
 .csf-fig .stage{background:var(--paper);border-radius:18px;padding:22px 22px 18px}
 .csf-fig .stage svg{width:100%;height:auto;display:block;overflow:visible}
+.csf-fig .fig-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2.6% 10px;font:500 15px var(--sans);color:var(--ink-2)}
+.csf-fig .fig-title .tag{font:600 13px var(--sans);letter-spacing:.01em;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.csf-fig .fig-title .tag.no{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.csf-fig .fig-title .tag.yes{background:var(--ours);color:#10151c}
 .csf-fig .bar{position:absolute;bottom:18px;right:22px}
 .csf-fig .hint,.csf-fig .spd,.csf-fig .pl,.csf-fig .mx{display:none!important}
 .csf-fig .pp{border:1px solid var(--hair);background:none;width:30px;height:30px;color:var(--ink);cursor:pointer;border-radius:999px;place-items:center;padding:0;display:grid;opacity:.75}
@@ -60,7 +64,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 <div class="wrap">
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
-  <figure class="csf-fig" id="pipeline"><div class="stage"><svg viewBox="0 0 760 344" role="img" aria-label="How OpenDive works: Earlybird turns my voice into words one at a time. Kinglet's gate checks every word and wakes the action model, which picks an action from a list of what is on screen. The action is pressed through macOS Accessibility. Everything runs on my Mac; a cloud hand-off is optional and off by default."></svg>
+  <figure class="csf-fig" id="pipeline"><div class="stage"><div class="fig-title"><span class="tag no">The whole pipeline</span><span class="tt">From my voice to an action, all on my Mac</span></div><svg viewBox="0 0 760 344" role="img" aria-label="How OpenDive works, on the sentence turn the volume down, pause the music and open Notes. Earlybird turns my voice into words one at a time. Kinglet's gate checks every word and wakes the action model, which picks an action from a list of what is on screen. The action is pressed through macOS Accessibility. Three actions fire, on the words down, music and Notes. Everything runs on my Mac; a cloud hand-off is optional and off by default."></svg>
     <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
@@ -164,8 +168,12 @@ const packet = (x, y, cls = 'layer', o = 1) => `<rect x="${(x - 11).toFixed(1)}"
 function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="${x}" y1="333" x2="${x}" y2="359" class="head"/><circle cx="${x}" cy="333" r="4.5" class="knob"/><rect x="${X0 - 10}" y="322" width="${X1 - X0 + 20}" height="44" class="hit"/>`; }
 // ---------- Overview: how the parts fit together ----------
 (function () {
-  const PW = [['could', .15, .4], ['you', .45, .6], ['export', .7, 1.05], ['this', 1.12, 1.3], ['to', 1.36, 1.46], ['pdf', 1.56, 1.95], ['for', 2.3, 2.45], ['me', 2.5, 2.7]];
-  const D = 3.1, ACT_I = 5, T_ACT = PW[ACT_I][2], P_END = PW[7][2];
+  // [shown in the headline, start, end, shown under the tick]
+  const PW = [['turn', .15, .35], ['the', .4, .5], ['volume', .56, .9], ['down,', .95, 1.25], ['pause', 1.55, 1.85], ['the', 1.9, 2.0], ['music', 2.06, 2.45], ['and', 2.75, 2.88], ['open', 2.94, 3.15], ['Notes', 3.2, 3.6]];
+  // No recorded trace for this sentence: the act words are Sahil's own, and no probabilities are shown.
+  const ACTS = [[3, 'Volume down'], [6, 'Play or pause media'], [9, 'Open Notes']];
+  const isAct = i => ACTS.some(a => a[0] === i);
+  const D = 4.3, P_END = PW[9][2], T_FIRE = .3;
   const spk = t => PW.reduce((m, [w, a, b]) => Math.max(m, Math.min(prog(t, a - .04, a + .05), 1 - prog(t, b - .03, b + .06))), 0);
   function say(t) {
     let s = `<text x="20" y="22" class="cap">What I say</text><text x="20" y="50" font-size="20">`, cur = -1;
@@ -187,17 +195,19 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
   }
   function draw(t) {
     let cur = -1; PW.forEach(([w, a, b], i) => { if (t >= b) cur = i; });
-    const p = cur >= 0 ? t - PW[cur][2] : 9, q = t - T_ACT, fired = q >= .42;
+    let k = -1; ACTS.forEach(([i], n) => { if (t >= PW[i][2]) k = n; });           // latest act that has started
+    const p = cur >= 0 ? t - PW[cur][2] : 9, q = k >= 0 ? t - PW[ACTS[k][0]][2] : -9;
+    const nf = ACTS.filter(([i]) => t >= PW[i][2] + T_FIRE).length;                  // actions already pressed
     const sp = spk(t) > .2 && t < P_END, read = t >= .15 && t < .5;
     let s = say(t);
-    const st = t < T_ACT ? 'The gate checks every word' : q < .42 ? 'The gate wakes the action model' : t < P_END ? 'Done, and I’m still talking' : 'Done before the sentence ends';
+    const st = q >= 0 && q < T_FIRE ? 'The gate wakes the action model' : nf === 0 ? 'The gate checks every word' : nf === 1 ? 'One action done, and I’m still talking' : nf === 2 ? 'Two actions done, still talking' : 'Three actions, done as the sentence ends';
     s += `<text x="740" y="22" class="t-ink" font-size="13" font-weight="500" text-anchor="end">${st}</text>`;
     s += `<text x="12" y="86" class="cap">On my Mac</text><rect x="12" y="96" width="594" height="184" rx="12" class="box"/>`;
     s += `<text x="622" y="86" class="cap">In the cloud</text><rect x="622" y="96" width="118" height="184" rx="12" class="box-off"/><text x="681" y="180" font-size="14" font-weight="600" text-anchor="middle" class="t-mut">Hand-off</text><text x="681" y="199" class="t-mut" font-size="11" text-anchor="middle">for bigger requests,</text><text x="681" y="212" class="t-mut" font-size="11" text-anchor="middle">off by default</text>`;
     // Kinglet block
     s += `<rect x="306" y="100" width="172" height="172" rx="10" class="store"/><text x="318" y="121" font-size="14" font-weight="600" class="t-ink">Kinglet</text><text x="466" y="121" font-size="11.5" text-anchor="end" class="t-mut">decides</text>`;
     // wires
-    const wake = q >= .05 && q < .3, out = q >= .3 && q < .55, press = q >= .4 && q < .85;
+    const wake = q >= .04 && q < .22, out = q >= .2 && q < .38, press = q >= .28 && q < .62;
     s += voice(38, 153, t) + `<line x1="166" y1="153" x2="170" y2="153" class="${sp ? 'wire-on' : 'wire'}"/>`;
     s += `<line x1="292" y1="153" x2="316" y2="153" class="${p < .12 ? 'wire-on' : 'wire'}"/>`;
     s += `<line x1="148" y1="233" x2="170" y2="233" class="${read ? 'wire-on' : 'wire'}"/><line x1="292" y1="233" x2="316" y2="233" class="${read || wake ? 'wire-on' : 'wire'}"/>`;
@@ -205,36 +215,41 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += `<line x1="468" y1="233" x2="490" y2="233" class="${out ? 'wire-on' : 'wire'}"/>`;
     // blocks
     s += blk(170, 134, 122, 38, 'Earlybird', 'speech to text', '29M', sp);
-    s += blk(316, 132, 152, 42, 'Gate', 'act now? every word', '23M', p < .12 && !(cur > ACT_I), true);
-    s += blk(316, 212, 152, 42, 'Action model', 'picks the action', '1.9B', q >= .1 && q < .45, true);
+    s += blk(316, 132, 152, 42, 'Gate', 'act now? every word', '23M', p < .12, true);
+    s += blk(316, 212, 152, 42, 'Action model', 'picks the action', '1.9B', q >= .08 && q < .36, true);
     s += blk(170, 214, 122, 38, 'Screen, as a list', 'no screenshots', '', read);
     s += blk(490, 214, 104, 38, 'Press it', 'via Accessibility', '', press);
     // the gate's answer, on the wire between the two models
     const px = 354, py = 182, pw = 76, ph = 22, pm = `x="${px + pw / 2}" y="${py + 15}" text-anchor="middle"`;
     if (cur < 0) s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="11" fill="var(--soft)" stroke="var(--hair)" stroke-dasharray="3 3"/>`;
-    else if (cur >= ACT_I) s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="11" class="fillc"/><text ${pm} font-size="12" font-weight="700" class="t-paper">act now</text>`;
+    else if (isAct(cur)) s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="11" class="fillc"/><text ${pm} font-size="12" font-weight="700" class="t-paper">act now</text>`;
     else s += `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="11" fill="var(--soft)" stroke="var(--${p < .12 ? 'ink-2' : 'hair'})"/><text ${pm} font-size="11.5" font-weight="500" class="${p < .12 ? 't-ink' : 't-mut'}">not yet</text>`;
     // my screen
     s += `<rect x="28" y="200" width="120" height="66" rx="7" class="store"/>`;
     for (let i = 0; i < 3; i++) s += `<circle cx="${38 + i * 6}" cy="209" r="1.8" class="src" opacity=".7"/>`;
     s += `<text x="139" y="212" class="t-mut" font-size="10" text-anchor="end">My screen</text>`;
-    if (fired) s += `<rect x="40" y="224" width="96" height="30" rx="5" fill="var(--slot)"/><path d="M50 239.5l3.5 3.5 6.5-7.5" fill="none" stroke="var(--ours)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="66" y="243" font-size="11" class="t-ink">Export to PDF</text>`;
-    else { s += `<rect x="40" y="224" width="58" height="7" rx="3.5" class="slot"/><rect x="40" y="238" width="40" height="7" rx="3.5" class="slot"/><rect x="40" y="252" width="66" height="7" rx="3.5" class="slot"/>`; }
+    if (nf === 1) {        // volume, lower
+      s += `<path d="M44 236h5l6-5v16l-6-5h-5z" fill="var(--ink-2)"/><rect x="62" y="236" width="72" height="6" rx="3" class="slot"/><rect x="62" y="236" width="24" height="6" rx="3" class="fillc"/><text x="62" y="258" font-size="10" class="t-mut">Volume down</text>`;
+    } else if (nf === 2) { // music paused
+      s += `<rect x="44" y="230" width="5" height="18" rx="1.5" class="fillc"/><rect x="53" y="230" width="5" height="18" rx="1.5" class="fillc"/><text x="68" y="238" font-size="11" class="t-ink">Paused</text><rect x="68" y="245" width="60" height="5" rx="2.5" class="slot"/>`;
+    } else if (nf === 3) { // Notes is open
+      s += `<rect x="40" y="220" width="96" height="40" rx="5" fill="var(--slot)"/><text x="48" y="234" font-size="10.5" font-weight="600" class="t-ours">Notes</text><rect x="48" y="241" width="72" height="4.5" rx="2.2" fill="var(--hair)"/><rect x="48" y="250" width="50" height="4.5" rx="2.2" fill="var(--hair)"/>`;
+    } else { s += `<rect x="40" y="224" width="58" height="7" rx="3.5" class="slot"/><rect x="40" y="238" width="40" height="7" rx="3.5" class="slot"/><rect x="40" y="252" width="66" height="7" rx="3.5" class="slot"/>`; }
     // the action
-    if (fired) s += `<text x="542" y="203" font-size="12.5" font-weight="600" text-anchor="middle" class="t-ours">File › Export to PDF</text>`;
+    if (nf) s += `<text x="542" y="203" font-size="12" font-weight="600" text-anchor="middle" class="t-ours">${ACTS[nf - 1][1]}</text>`;
     // one mark per word
     s += `<text x="20" y="318" class="cap">After each word</text>`;
     PW.forEach(([w, a, b], i) => {
-      const x = 182 + i * 58, done = t >= b;
-      if (i === ACT_I && done) s += `<circle cx="${x}" cy="308" r="5.5" class="fillc"/>`;
-      else if (i < ACT_I && done) s += `<line x1="${x}" y1="301" x2="${x}" y2="315" stroke="var(--ours)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
+      const x = 150 + i * 50, done = t >= b, act = isAct(i);
+      if (act && done) s += `<circle cx="${x}" cy="308" r="5.5" class="fillc"/>`;
+      else if (done) s += `<line x1="${x}" y1="301" x2="${x}" y2="315" stroke="var(--ours)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`;
       else s += `<circle cx="${x}" cy="308" r="2" fill="var(--hair)"/>`;
-      s += `<text x="${x}" y="334" font-size="11.5" text-anchor="middle" class="${i === ACT_I && done ? 't-ours' : t >= a ? 't-2' : 't-mut'}" ${t >= a ? '' : 'opacity=".5"'} ${i === ACT_I && done ? 'font-weight="600"' : ''}>${w}</text>`;
+      s += `<text x="${x}" y="334" font-size="11.5" text-anchor="middle" class="${act && done ? 't-ours' : t >= a ? 't-2' : 't-mut'}" ${t >= a ? '' : 'opacity=".5"'} ${act && done ? 'font-weight="600"' : ''}>${w.replace(',', '')}</text>`;
     });
     s += `<line x1="632" y1="301" x2="632" y2="312" stroke="var(--ours)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><text x="642" y="310.5" class="t-mut" font-size="11.5">not yet</text><circle cx="632" cy="328" r="4.5" class="fillc"/><text x="642" y="332" class="t-mut" font-size="11.5">acts</text>`;
     return s;
   }
-  csf('pipeline', { D, rate: .4, draw });
+  csf('pipeline', { D, rate: .7, draw });
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };
 document.querySelectorAll('#theme button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
