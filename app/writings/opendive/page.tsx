@@ -214,7 +214,6 @@ export default function OpenDivePost() {
             <li>Pick an action</li>
             <li>Don’t act yet, keep listening</li>
             <li>Hand off to a bigger model (configurable)</li>
-            <li>None of these</li>
           </ol>
           <p>
             In this case Kinglet has to pick one choice out of many options, which makes it a perfect use-case for a decision
@@ -267,7 +266,7 @@ export default function OpenDivePost() {
             The action decision model is a 1.9B-parameter model, Liquid’s{' '}
             <a href="https://huggingface.co/LiquidAI/d1-2B">d1-2B</a> with a LoRA adapter, that runs on the GPU. It reads the
             words so far and the gate’s shortlist, and picks one answer in a single pass without generating any tokens. The
-            answer is either one of the candidates, “not yet”, “none of these”, or “hand off”.
+            answer is either one of the candidates, “not yet”, or “hand off”.
           </p>
           <p>
             The action model also has the final say on timing. If it answers “not yet”, nothing happens and OpenDive keeps

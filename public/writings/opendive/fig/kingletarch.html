@@ -228,12 +228,12 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += `<text x="371" y="158" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">passes a shortlist</text><text x="371" y="172" font-size="11.5" class="${actNow ? 't-ink' : 't-mut'}">of 16 candidates</text>`;
     // action block and its four answers
     s += block(222, 196, 202, 52, 'Action decision model', '1.9B', 'only when the gate wakes it', actionOn);
-    const ys = [191, 217, 243, 269];
-    s += `<path d="M424 222H436M436 191V269" class="wire"/>`;
+    const ys = [191, 217, 243];
+    s += `<path d="M424 222H436M436 191V243" class="wire"/>`;
     ys.forEach(y => { s += `<path d="M436 ${y}H448" class="wire"/>`; });
     if (answered) s += `<path d="M424 222H436V191H448" class="wire-on" stroke-linejoin="round"/>`;
     s += answered ? pill(448, 191, 152, ACTS[k].label, 'ours') : pill(448, 191, 152, 'one of the candidates', 'off');
-    s += pill(448, 217, 60, 'not yet', 'off') + pill(448, 243, 96, 'none of these', 'off') + pill(448, 269, 70, 'hand off', 'off');
+    s += pill(448, 217, 60, 'not yet', 'off') + pill(448, 243, 70, 'hand off', 'off');
     // out of the band: press it
     const pOn = pressed ? 'wire-on' : 'wire';
     s += `<path d="M600 191H640" class="${pOn}"/>` + chev(639, 191, pOn);
