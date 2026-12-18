@@ -38,6 +38,7 @@ const TOC = [
   { id: 'acting', label: 'Carrying out the action' },
   { id: 'hand-off', label: 'Handing off bigger requests' },
   { id: 'next-steps', label: 'Next steps' },
+  { id: 'links', label: 'Links' },
 ];
 
 /** YouTube id of the demo video (the part after "v=" or "youtu.be/"). Empty hides the video. */
@@ -355,6 +356,19 @@ export default function OpenDivePost() {
               <strong>Pointing and clicking anywhere.</strong> Today Kinglet can only act on what an app reports to
               Accessibility. I want to pair Kinglet with a VLA model for point-and-click functionality, so OpenDive can act on
               whatever is on the screen.
+            </li>
+          </ul>
+
+          <h2 id="links">Links</h2>
+          <ul>
+            <li>Try it out: <a href="https://tryopendive.com">tryopendive.com</a></li>
+            <li>GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
+            <li>
+              Models:
+              <ul>
+                <li>Earlybird-29M: <a href="https://huggingface.co/sahilmahendrakar/Earlybird-29M">huggingface.co/sahilmahendrakar/Earlybird-29M</a></li>
+                <li>Kinglet-2B: <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">huggingface.co/sahilmahendrakar/Kinglet-2B</a></li>
+              </ul>
             </li>
           </ul>
         </div>
