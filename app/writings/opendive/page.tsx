@@ -361,9 +361,15 @@ export default function OpenDivePost() {
 
           <h2 id="links">Links</h2>
           <ul>
-            <li>App: <a href="https://tryopendive.com">tryopendive.com</a></li>
-            <li>Code: <a href="https://github.com/sahilmahendrakar/opendive">GitHub</a></li>
-            <li>Model: <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">Kinglet-2B on Hugging Face</a></li>
+            <li>Try it out: <a href="https://tryopendive.com">tryopendive.com</a></li>
+            <li>GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
+            <li>
+              Models:
+              <ul>
+                <li>Earlybird-29M: <a href="https://huggingface.co/sahilmahendrakar/Earlybird-29M">huggingface.co/sahilmahendrakar/Earlybird-29M</a></li>
+                <li>Kinglet-2B: <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">huggingface.co/sahilmahendrakar/Kinglet-2B</a></li>
+              </ul>
+            </li>
           </ul>
         </div>
 
