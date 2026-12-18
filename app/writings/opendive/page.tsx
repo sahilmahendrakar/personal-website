@@ -357,6 +357,13 @@ export default function OpenDivePost() {
               whatever is on the screen.
             </li>
           </ul>
+
+          <h2 id="links">Links</h2>
+          <ul>
+            <li>App: <a href="https://tryopendive.com">tryopendive.com</a></li>
+            <li>Code: <a href="https://github.com/sahilmahendrakar/opendive">GitHub</a></li>
+            <li>Model: <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">Kinglet-2B on Hugging Face</a></li>
+          </ul>
         </div>
 
         <div className="pd-col">
