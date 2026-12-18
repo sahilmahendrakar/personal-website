@@ -38,6 +38,7 @@ const TOC = [
   { id: 'acting', label: 'Carrying out the action' },
   { id: 'hand-off', label: 'Handing off bigger requests' },
   { id: 'next-steps', label: 'Next steps' },
+  { id: 'links', label: 'Links' },
 ];
 
 /** YouTube id of the demo video (the part after "v=" or "youtu.be/"). Empty hides the video. */
