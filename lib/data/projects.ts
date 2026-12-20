@@ -16,6 +16,25 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: 'opendive',
+    name: 'OpenDive',
+    tagline: 'Open-source, local-first voice control for your Mac',
+    bullets: [
+      'Acts while you are still talking: in "open Spotify and play Kind of Blue", Spotify is already opening when you say "Spotify"',
+      'Speech and actions run on your Mac, on two small models trained for it: Earlybird (speech) and Kinglet (computer use)',
+      'Kinglet reads the screen through macOS Accessibility, with a 23M model deciding when to act and a 2B model deciding which action',
+      'Anything final, like sending or deleting, asks first; an optional hand-off to a stronger online model handles open-ended tasks',
+    ],
+    exploring: 'Clicking beyond the Accessibility tree, and more open-ended multi-step tasks running fully local',
+    links: {
+      live: 'https://tryopendive.com',
+      writeup: '/writings/opendive',
+      github: 'https://github.com/sahilmahendrakar/opendive',
+    },
+    tech: ['Python', 'PyTorch', 'Transformers', 'macOS Accessibility', 'Earlybird', 'Kinglet'],
+    image: '/images/opendive.png',
+  },
+  {
     id: 'chickadee',
     name: 'Chickadee',
     tagline: 'Reads any web page aloud, entirely on your machine',
