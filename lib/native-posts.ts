@@ -119,7 +119,18 @@ export const OPENDIVE_POST: PostData = {
   readingMinutes: 7,
 };
 
-const NATIVE_POSTS: PostData[] = [OPENDIVE_POST, DEMAND_FIRST_POST, PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
+export const KINGLET_POST: PostData = {
+  id: 'kinglet',
+  title: 'Kinglet: post-training a 2B model to act mid-sentence',
+  subtitle: 'How I post-trained Kinglet, the small computer-use model behind OpenDive.',
+  date: '2026-12-21',
+  contentHtml: '',
+  substackUrl: '',
+  coverImage: '/writings/kinglet/img/cover.gif',
+  readingMinutes: 8,
+};
+
+const NATIVE_POSTS: PostData[] = [KINGLET_POST, OPENDIVE_POST, DEMAND_FIRST_POST, PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
 
 /** Native and Substack posts together, newest first. */
 export async function getAllPosts(): Promise<PostData[]> {
