@@ -137,7 +137,7 @@ export default function KingletPost() {
             </li>
           </ul>
           <p>
-            Here’s an example: If I’m in Obsidian and I say “could you export this to PDF for me”. For the first five words
+            Here’s an example: Suppose I’m in Obsidian and I say “could you export this to PDF for me”. For the first five words
             the right answer is “not yet”, since there isn’t enough to act on. At “PDF” there’s only one thing on the screen
             I could mean, so the right answer becomes Export to PDF, even though I’m still talking.
           </p>
