@@ -232,8 +232,7 @@ export default function KingletPost() {
             the macOS Accessibility API that Kinglet would see in OpenDive. For each action in a list, a larger teacher model
             wrote several ways a person might ask for it. Some name the menu item directly, and some are casual wordings
             that don’t use the item’s name at all. Every command is then checked by a second model and sometimes by a third
-            one from a different model family. Then, each command is cut into subsequences at each word, so the model is
-            also trained on unfinished sentences. This gives us a dataset of commands and their corresponding actions.
+            one from a different model family. Then, each command is cut into subsequences at each word. This gives us a dataset of commands and their corresponding actions.
           </p>
           <p>
             To improve quality control, we used another LLM checker which gets the screen and the command, but not the
