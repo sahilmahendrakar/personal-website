@@ -123,7 +123,7 @@ export const KINGLET_POST: PostData = {
   id: 'kinglet',
   title: 'Kinglet: post-training a 2B model to act mid-sentence',
   subtitle: 'How I post-trained Kinglet, the small computer-use model behind OpenDive.',
-  date: '2026-12-21',
+  date: '2026-12-22',
   contentHtml: '',
   substackUrl: '',
   coverImage: '/writings/kinglet/img/cover.gif',
