@@ -434,17 +434,16 @@ export default function KingletPost() {
 
           <h2 id="links">Links</h2>
           <ul>
-            <li>Try it out: <a href="https://tryopendive.com">tryopendive.com</a></li>
-            <li>OpenDive GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
-            <li>
-              Kinglet training code:{' '}
-              <a href="https://github.com/sahilmahendrakar/kinglet-training">github.com/sahilmahendrakar/kinglet-training</a>
-            </li>
             <li>
               Kinglet weights:{' '}
               <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">huggingface.co/sahilmahendrakar/Kinglet-2B</a>
             </li>
-            <li>The base of the action model: <a href="https://huggingface.co/LiquidAI/d1-2B">d1-2B</a></li>
+            <li>
+              Kinglet training code:{' '}
+              <a href="https://github.com/sahilmahendrakar/kinglet-training">github.com/sahilmahendrakar/kinglet-training</a>
+            </li>
+            <li>Try it out: <a href="https://tryopendive.com">tryopendive.com</a></li>
+            <li>OpenDive GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
             <li>
               Earlier posts: <Link href="/writings/opendive">OpenDive</Link> and{' '}
               <Link href="/writings/earlybird">Earlybird</Link>
