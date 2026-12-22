@@ -82,6 +82,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 
   <figure class="csf-fig" id="pick"><div class="stage"><div class="fig-title"><span class="tag no">The action decision model</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model’s accuracy at picking the right candidate at the last word of a step, during its first training run of 276 steps. On held-out training commands it goes from 81% before training to 93% at step 150, the checkpoint that was kept, and stays near 94% after. On the test set it goes from 82% before training to 90% with the kept checkpoint."></svg></div></figure>
   <figure class="csf-fig" id="gatefit"><div class="stage"><div class="fig-title"><span class="tag no">The gate decision model</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="How often the gate ranks the right candidate first at the last word of a step, on held-out training commands, during its training run of 8,400 steps. It goes from 46% before training to 92% at step 5,750, the checkpoint that was kept, and stays at 92% after."></svg></div></figure>
+  <figure class="csf-fig" id="nextstep"><div class="stage"><div class="fig-title"><span class="tag no">Multi-step tasks</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="How often Kinglet picks the right next action in a multi-step task, on practice tasks kept out of training, during round 2. It goes from 34% with the one-step Kinglet to 64% at step 500, the checkpoint that was kept, and stays there."></svg></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -391,7 +392,7 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
   [0, 10, 20, 30, 40, 50, 60].forEach(v => { s += `<text x="${X(v)}" y="${YA + 20}" font-size="11.5" text-anchor="middle" class="t-mut">${v}%</text>`; });
   s += axisX('Steps where it acts before a pause, and gets it right', XA, XB, YA + 45);
   // better is up and to the right
-  s += `<path d="M664 70L690 46" class="wire-on" stroke-width="1.6" opacity=".55"/><path d="M680.5 46.500H690.500V56.500" class="wire-on" stroke-width="1.6" opacity=".55" stroke-linejoin="round"/><text x="658" y="76" font-size="11.5" text-anchor="end" class="t-mut">better</text>`;
+  s += `<path d="M714 28L738 5" class="wire-on" stroke-width="1.6" opacity=".55"/><path d="M728.5 4.500H738.500V14.500" class="wire-on" stroke-width="1.6" opacity=".55" stroke-linejoin="round"/><text x="707" y="31" font-size="11.5" text-anchor="end" class="t-mut">better</text>`;
   const path = P => P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
   // off-the-shelf d1-2B behind the same gate
   s += `<path d="${path(B)}" fill="none" stroke="var(--ink-2)" stroke-width="2" opacity=".7"/>`;
@@ -403,7 +404,7 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
   s += `<path d="${path(K)}" fill="none" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/>`;
   K.forEach((p, i) => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${i === 2 ? 7 : 4.4}" class="fillc"/>`; });
   s += `<text x="${X(K[0][0])}" y="${Y(K[0][1]) - 27}" font-size="12" font-weight="600" text-anchor="middle" class="t-ours" ${halo}>Kinglet, most careful setting</text><text x="${X(K[0][0])}" y="${Y(K[0][1]) - 12}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>89% right, early on 37%</text>`;
-  s += `<text x="${X(K[1][0]) - 4}" y="${Y(K[1][1]) + 20}" font-size="11.5" text-anchor="end" class="t-mut" ${halo}>balanced</text>`;
+  s += `<text x="${X(K[1][0]) - 12}" y="${Y(K[1][1]) + 18}" font-size="11.5" text-anchor="end" class="t-mut" ${halo}>balanced</text>`;
   s += `<text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 30}" font-size="14.5" font-weight="700" text-anchor="middle" class="t-ours" ${halo}>Kinglet, as shipped</text><text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 47}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>87% right, early on 52% of steps</text>`;
   svg.innerHTML = s;
 })();
@@ -459,6 +460,28 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
   s += `<text x="${X(KEPT) - 10}" y="${Y(91.9) + 24}" font-size="14" font-weight="700" text-anchor="end" class="t-ours" ${halo}>92%</text>`;
   s += `<text x="${X(8400) + 10}" y="${Y(92.0) + 5}" font-size="13" font-weight="700" class="t-ours">92%</text>`;
   s += `<line x1="396" y1="196" x2="422" y2="196" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/><text x="432" y="200.5" font-size="13" font-weight="600" class="t-ink">Held-out training commands</text>`;
+  svg.innerHTML = s;
+})();
+
+// ---------- Multi-step tasks: picking the right next action during round 2 (static) ----------
+// Job goal-r2-a log (s3 fastcu/jobs/goal-r2-a/out/job.log), goal_dev_top1: 259 steps from practice tasks kept out of
+// training (whole tasks). Step 0 = the one-step Kinglet (v3a). Kept checkpoint = step 500 (lowest held-out loss).
+(function () {
+  const svg = document.querySelector('#nextstep svg');
+  const P = [[0, 34.0], [100, 59.5], [200, 58.7], [300, 63.7], [400, 65.6], [500, 64.5], [600, 64.5], [684, 64.1]], KEPT = 500;
+  const XA = 62, XB = 640, YA = 262, YB = 34, X1 = 700, Y0 = 20, Y1 = 80;
+  const X = v => XA + (XB - XA) * v / X1, Y = v => YA - (YA - YB) * (v - Y0) / (Y1 - Y0);
+  const halo = 'style="paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round"';
+  let s = '';
+  [20, 40, 60, 80].forEach(v => { s += `<line x1="${XA}" y1="${Y(v)}" x2="${XB}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${XA - 10}" y="${Y(v) + 4}" font-size="11.5" text-anchor="end" class="t-mut">${v}%</text>`; });
+  [0, 100, 200, 300, 400, 500, 600, 700].forEach(v => { s += `<text x="${X(v)}" y="${YA + 20}" font-size="11.5" text-anchor="middle" class="t-mut">${v}</text>`; });
+  s += axisX('Training steps', XA, XB, YA + 43) + axisY('Right next action picked', YA, YB);
+  s += `<line x1="${X(KEPT)}" y1="${YB - 6}" x2="${X(KEPT)}" y2="${YA}" stroke="var(--hair)" stroke-width="1.2" stroke-dasharray="3 5"/><text x="${X(KEPT) - 8}" y="${YB + 16}" font-size="11.5" text-anchor="end" class="t-mut">checkpoint kept, lowest held-out loss</text>`;
+  s += `<path d="${P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  P.forEach(p => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${p[0] === KEPT ? 5.5 : 3.6}" class="fillc"/>`; });
+  s += `<text x="${X(0) + 14}" y="${Y(34) + 14}" font-size="13" font-weight="700" class="t-ours" ${halo}>34%, the one-step Kinglet</text>`;
+  s += `<text x="${X(KEPT) - 10}" y="${Y(64.5) + 26}" font-size="14" font-weight="700" text-anchor="end" class="t-ours" ${halo}>64%</text>`;
+  s += `<line x1="196" y1="170" x2="222" y2="170" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/><text x="232" y="174.5" font-size="13" font-weight="600" class="t-ink" ${halo}>Round 2, on held-out practice tasks</text>`;
   svg.innerHTML = s;
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };

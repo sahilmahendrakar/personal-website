@@ -347,6 +347,11 @@ export default function KingletPost() {
             Round 2 performed the best and it was the checkpoint that the final Kinglet used. It’s a second 33 MB LoRA
             adapter on the same model, and it’s only used for multi-step tasks.
           </p>
+          <Fig
+            src={`${FIGS}?only=nextstep`}
+            ratio="760 / 392"
+            title="How often Kinglet picks the right next action on held-out practice tasks during round 2: 34% with the one-step Kinglet, 64% at the checkpoint that was kept"
+          />
           <p>
             There is certainly still room for improvement here. Kinglet often says it’s done when it hasn’t completed a
             task. On harder tasks modelled on the Skydive demos it completes 5 of 23, while the cloud model I used as the
