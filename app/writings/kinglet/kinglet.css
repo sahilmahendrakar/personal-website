@@ -1,0 +1,9 @@
+/* Kinglet post: figures use the OpenDive frame (.od-fig); this adds a caption line and table spacing. */
+.kg .od-fig figcaption { margin-top: 0.7rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted-foreground); text-align: center; text-wrap: balance; }
+.kg .post-body :is(p, ul, ol) + .pd-table-wrap, .kg .post-body .pd-table-wrap + :is(p, h2, ul, ol) { margin-top: 1.6em; }
+/* Text tables: the middle column carries a sentence, so let it wrap and keep the first column narrow. */
+.kg .kg-table th[scope='row'] { white-space: nowrap; padding-right: 1rem; vertical-align: top; }
+.kg .kg-table td { vertical-align: top; }
+@media (max-width: 640px) { .kg .kg-table th[scope='row'] { white-space: normal; } }
+/* The figure pages are light-scheme documents with dark art. Matching the frame's scheme stops dark mode from painting a white edge around them. */
+.kg .od-fig iframe { color-scheme: light; }
