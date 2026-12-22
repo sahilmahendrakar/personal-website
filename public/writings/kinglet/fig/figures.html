@@ -70,7 +70,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 
   <figure class="csf-fig" id="shelf"><div class="stage"><div class="fig-title"><span class="tag no">Off the shelf</span><span class="tt">Nine open models on the test set, before any training</span></div><svg viewBox="0 0 760 392" role="img" aria-label="Nine open models before any training. Share of steps where the model picks the right action at the last word, share of words where it acts when it should have waited, and share of whole commands right. d1-2B: 64%, 51%, 9%. d1-3B: 58%, 29%, 19%. Qwen3.5-4B: 58%, 35%, 12%. d1-omni-600M: 52%, 87%, 0%. gte-reranker-modernbert: 49%, 91%, 0%. bge-reranker-v2-m3: 49%, 94%, 0%. all-MiniLM-L6-v2: 45%, 85%, 2%. ms-marco-MiniLM-L6: 43%, 86%, 0%. Laya: 19%, 11%, 11%."></svg></div></figure>
 
-  <figure class="csf-fig" id="wait"><div class="stage"><div class="fig-title"><span class="tag no">Teaching it to wait</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model on held-out moments during the “not yet” training run. On moments where it should wait, it goes from waiting 11% of the time to 86%. On moments where it should act, it stays at about the same level, 86% at the start and 87% at the end."></svg>
+  <figure class="csf-fig" id="wait"><div class="stage"><div class="fig-title"><span class="tag no">Teaching it to act mid-sentence</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model on held-out moments during the “not yet” training run. On moments where it should wait, it goes from waiting 11% of the time to 86%. On moments where it should act, it stays at about the same level, 86% at the start and 87% at the end."></svg>
     </div></figure>
 
   <figure class="csf-fig" id="climb"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Whole commands right on the first test set, stage by stage</span></div><svg viewBox="0 0 760 326" role="img" aria-label="Whole commands right on the first test set at each stage. Off-the-shelf d1-2B: 9%. Trained to pick the right action: 76%. Hard cases added to the training data: 80%. “Not yet” trained as an answer: 80%, and it acts early on 30% of steps instead of 9%. Final retrain of both models on the full dataset: 83%."></svg>
@@ -270,7 +270,7 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
   document.querySelector('#shelf svg').innerHTML = draw(D); // static: drawn once, no replay
 })();
 
-// ---------- Teaching it to wait: held-out moments during the "not yet" training run ----------
+// ---------- Teaching it to act mid-sentence: held-out moments during the "not yet" training run ----------
 (function () {
   // training step, waits when it should wait (775 moments), acts when it should act (581 moments), in %
   const P = [[0, 11.5, 85.5], [100, 79.0, 77.1], [200, 83.6, 72.6], [300, 75.7, 87.3], [400, 74.5, 88.6], [500, 77.5, 91.2], [600, 86.5, 84.7], [700, 83.2, 86.6], [800, 84.0, 86.8], [900, 85.2, 87.6], [998, 85.8, 86.9]];

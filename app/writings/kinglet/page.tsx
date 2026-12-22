@@ -276,7 +276,7 @@ export default function KingletPost() {
             title="The action model’s accuracy at picking the right candidate over 276 training steps: 81% to 93% on held-out training commands, and 82% to 90% on the test set"
           />
 
-          <h3>Teaching it to wait</h3>
+          <h3>Teaching it to act mid-sentence</h3>
           <p>
             At this point Kinglet was accurate, but it usually waited until the speaker had finished before acting. It acted before a pause on only 9% of
             steps. Letting it act sooner didn’t help, since acting early on 40% of steps meant a wrong action on about 20% of all
