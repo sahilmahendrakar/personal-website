@@ -123,7 +123,7 @@ export default function KingletPost() {
             model gets 70%, and a frontier model that waits for the user to finish gets 89%. Kinglet can also act while
             you’re still talking. Multi-step tasks are harder, and Kinglet is still well behind a frontier model there.
           </p>
-          <p>In this post, I will go over how Kinglet was trained, including what didn’t work.</p>
+          <p>I’ll walk through how Kinglet was trained, and what I learned along the way.</p>
 
           <h2 id="requirements">Requirements: What Kinglet has to do</h2>
           <p>
