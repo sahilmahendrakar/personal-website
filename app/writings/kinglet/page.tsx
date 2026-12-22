@@ -397,6 +397,15 @@ export default function KingletPost() {
             263 of 310 (85%).
           </p>
           <p>
+            Kinglet also has a setting for how eagerly it acts, and the app uses the most eager one. Here’s the same
+            comparison as a graph, with Kinglet and the off-the-shelf model at all three settings:
+          </p>
+          <Fig
+            src={`${FIGS}?only=frontier`}
+            ratio="760 / 466"
+            title="Accuracy against earliness on the blind test set: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a large cloud model that waits"
+          />
+          <p>
             Of Kinglet’s 47 misses on the blind set, 30 are a wrong answer at the end of a step and 9 are a wrong action
             taken early. The gate is rarely the cause. The right action is in its shortlist on 344 of 348 steps, so most of
             the misses are the action model picking the wrong answer.

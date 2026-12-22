@@ -77,6 +77,8 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
     </div></figure>
 
   <figure class="csf-fig" id="data"><div class="stage"><div class="fig-title"><span class="tag no">Synthetic data</span><span class="tt">How one screen becomes training examples</span></div><svg viewBox="0 0 760 484" role="img" aria-label="How the training data is made. Step 1: pick one action from the list of a captured screen, here Export to PDF. Step 2: a larger teacher model writes several commands for it, some direct and some casual. Step 3: a checker model sees the screen and the command but not the answer, and picks an action. A command is kept only if the checker picks the intended action. Step 4: each kept command is cut at every word. Each cut is labelled not yet until the command is complete, and with the action after that."></svg></div></figure>
+
+  <figure class="csf-fig" id="frontier"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Accuracy against earliness on the blind test set</span></div><svg viewBox="0 0 760 408" role="img" aria-label="Accuracy against earliness on the blind test set of 356 commands. Kinglet at its three eagerness settings: most careful, 89% of commands right and acts before the pause on 37% of steps; balanced, 87% and 47%; as shipped, 87% and 52%. Off-the-shelf d1-2B behind the same gate at the same three settings: 72% and 20%, 72% and 24%, 70% and 26%. A large cloud model that waits for the end of the sentence: 89% and never early."></svg></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -363,6 +365,39 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += act ? `<rect x="${RX - 100}" y="${y}" width="100" height="16.5" rx="8.25" class="fillc"/><text x="${RX - 50}" y="${y + 12}" font-size="11" font-weight="700" text-anchor="middle" fill="${dark}">Export to PDF</text>`
       : `<rect x="${RX - 100}" y="${y}" width="100" height="16.5" rx="8.25" fill="none" stroke="var(--hair)" stroke-width="1.2"/><text x="${RX - 50}" y="${y + 12}" font-size="11" font-weight="600" text-anchor="middle" class="t-2">not yet</text>`;
   });
+  svg.innerHTML = s;
+})();
+
+// ---------- Results: accuracy against earliness on the blind test set (static) ----------
+// Blind set, 356 commands, end to end. x = steps acted on before the pause and right, y = whole commands right.
+// Kinglet: results/blind-eval (v3a careful, balanced, eager). d1-2B: results/raw-eval (dev-fitted settings).
+(function () {
+  const svg = document.querySelector('#frontier svg');
+  const K = [[128 / 343, 318 / 356], [161 / 343, 311 / 356], [178 / 343, 309 / 356]].map(p => [p[0] * 100, p[1] * 100]);
+  const B = [[70 / 342, 256 / 356], [82 / 342, 255 / 356], [90 / 342, 250 / 356]].map(p => [p[0] * 100, p[1] * 100]);
+  const C = [0, 316 / 356 * 100];
+  const XA = 64, XB = 716, YA = 338, YB = 34, X0 = 0, X1 = 60, Y0 = 60, Y1 = 95;
+  const X = v => XA + (XB - XA) * (v - X0) / (X1 - X0), Y = v => YA - (YA - YB) * (v - Y0) / (Y1 - Y0);
+  const halo = 'style="paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round"';
+  let s = `<text x="${XA - 44}" y="14" class="cap">Whole commands right</text>`;
+  [60, 70, 80, 90].forEach(v => { s += `<line x1="${XA}" y1="${Y(v)}" x2="${XB}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${XA - 10}" y="${Y(v) + 4}" font-size="11.5" text-anchor="end" class="t-mut">${v}%</text>`; });
+  [0, 10, 20, 30, 40, 50, 60].forEach(v => { s += `<text x="${X(v)}" y="${YA + 20}" font-size="11.5" text-anchor="middle" class="t-mut">${v}%</text>`; });
+  s += `<text x="${(XA + XB) / 2}" y="${YA + 44}" font-size="12" text-anchor="middle" class="cap">Steps where it acts before the pause, and gets it right</text>`;
+  // better is up and to the right
+  s += `<path d="M664 70L690 46" class="wire-on" stroke-width="1.6" opacity=".55"/><path d="M680.5 46.500H690.500V56.500" class="wire-on" stroke-width="1.6" opacity=".55" stroke-linejoin="round"/><text x="658" y="76" font-size="11.5" text-anchor="end" class="t-mut">better</text>`;
+  const path = P => P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+  // off-the-shelf d1-2B behind the same gate
+  s += `<path d="${path(B)}" fill="none" stroke="var(--ink-2)" stroke-width="2" opacity=".7"/>`;
+  B.forEach((p, i) => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${i === 2 ? 5 : 3.6}" fill="var(--ink-2)"/>`; });
+  s += `<text x="${X(B[2][0]) + 14}" y="${Y(B[2][1]) + 1}" font-size="13.5" font-weight="700" class="t-2" ${halo}>Off-the-shelf d1-2B behind the same gate</text><text x="${X(B[2][0]) + 14}" y="${Y(B[2][1]) + 18}" font-size="11.5" class="t-mut" ${halo}>70% right, early on 26% of steps</text>`;
+  // the cloud model that waits
+  s += `<circle cx="${X(C[0])}" cy="${Y(C[1]).toFixed(1)}" r="5" fill="var(--ink)"/><text x="${X(C[0]) + 14}" y="${Y(C[1]) + 22}" font-size="13.5" font-weight="700" class="t-ink" ${halo}>A large cloud model that waits</text><text x="${X(C[0]) + 14}" y="${Y(C[1]) + 39}" font-size="11.5" class="t-mut" ${halo}>89% right, never early</text>`;
+  // Kinglet at its three settings
+  s += `<path d="${path(K)}" fill="none" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/>`;
+  K.forEach((p, i) => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${i === 2 ? 7 : 4.4}" class="fillc"/>`; });
+  s += `<text x="${X(K[0][0])}" y="${Y(K[0][1]) - 27}" font-size="12" font-weight="600" text-anchor="middle" class="t-ours" ${halo}>Kinglet, most careful setting</text><text x="${X(K[0][0])}" y="${Y(K[0][1]) - 12}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>89% right, early on 37%</text>`;
+  s += `<text x="${X(K[1][0]) - 4}" y="${Y(K[1][1]) + 20}" font-size="11.5" text-anchor="end" class="t-mut" ${halo}>balanced</text>`;
+  s += `<text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 30}" font-size="14.5" font-weight="700" text-anchor="middle" class="t-ours" ${halo}>Kinglet, as shipped</text><text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 47}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>87% right, early on 52% of steps</text>`;
   svg.innerHTML = s;
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };
