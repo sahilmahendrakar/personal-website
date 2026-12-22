@@ -385,6 +385,12 @@ export default function KingletPost() {
           <p>
             On one-step commands, Kinglet has accuracy comparable to a frontier model, though it acts much quicker.
           </p>
+          <p>On multi-step tasks, Kinglet is still well behind the frontier model. Here are the two side by side:</p>
+          <Fig
+            src={`${FIGS}?only=compare`}
+            ratio="760 / 428"
+            title="One-step commands: frontier model 89%, Kinglet 87%, off-the-shelf d1-2B 70%. Simple multi-step tasks: frontier model 100% by design, Kinglet 47%, 36% before multi-step training. Harder multi-step tasks: frontier model 92%, Kinglet 22%"
+          />
 
           <h2 id="what-didnt-work">What didn’t work</h2>
           <p>Not everything I tried made it into Kinglet:</p>
