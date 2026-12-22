@@ -160,8 +160,10 @@ export default function KingletPost() {
           <p>Kinglet is made of two sub-models: the gate decision model and the action decision model.</p>
           <p>
             The <strong>gate decision model</strong> is a 23M-parameter encoder, a fine-tuned MiniLM, that runs on the CPU.
-            The gate decision model embeds the words spoken so far and the candidate actions. At each subsequent word, it
-            only has to embed the words so far and compare them to the candidates, which takes about 3 ms.
+            This model has two functions: decide when the action decision model should act, and narrow down the number of
+            candidate actions. The gate decision model embeds the words spoken so far and the candidate actions. At each
+            subsequent word, it only has to embed the words so far and compare them to the candidates, which takes about
+            3 ms.
           </p>
           <p>
             The gate uses the same embeddings to decide when to act. “Not yet” is embedded just like the candidates, and for
