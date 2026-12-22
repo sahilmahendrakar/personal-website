@@ -351,7 +351,7 @@ export default function KingletPost() {
           />
           <p>
             There is certainly still room for improvement here. Kinglet often says it’s done when it hasn’t completed a
-            task. On harder tasks modelled on the Skydive demos it completes 5 of 24, while the cloud model I used as the
+            task. On harder tasks modelled on the Skydive demos it completes 5 of 24, while the frontier model I used as the
             teacher completes 22 of 24, so those tasks still need hand-off. It’s also slower. A step in a multi-step task
             takes about 1.5 s on my M4 Pro MacBook, against about 265 ms for a one-step command, since the model reads about
             100 options instead of 16.
@@ -376,7 +376,7 @@ export default function KingletPost() {
           <Fig
             src={`${FIGS}?only=frontier`}
             ratio="760 / 466"
-            title="Accuracy against earliness on the blind test set of 356 commands: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a large cloud model that waits"
+            title="Accuracy against earliness on the blind test set of 356 commands: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a frontier model that waits"
           />
           <p>
             Kinglet has a setting for how eagerly it acts, so it shows up as three points. The app uses the most eager
