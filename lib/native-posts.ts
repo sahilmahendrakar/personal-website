@@ -121,7 +121,7 @@ export const OPENDIVE_POST: PostData = {
 
 export const KINGLET_POST: PostData = {
   id: 'kinglet',
-  title: 'Kinglet: post-training a 2B model to act mid-sentence',
+  title: 'Kinglet: Post-training a 2B model for real-time computer use',
   subtitle: 'How I post-trained Kinglet, the small computer-use model behind OpenDive.',
   date: '2026-12-22',
   contentHtml: '',
