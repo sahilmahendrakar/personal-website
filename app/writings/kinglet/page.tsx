@@ -148,7 +148,7 @@ export default function KingletPost() {
           <Fig
             src={`${FIGS}?only=io`}
             ratio="760 / 369"
-            title="Kinglet’s inputs and outputs: the words so far and the screen as a list go in, and one answer comes out after every word"
+            title="Kinglet’s inputs and outputs: the words so far and a text representation of the screen go in, and one answer comes out after every word"
           />
 
           <h2 id="how-it-works">How Kinglet works</h2>
