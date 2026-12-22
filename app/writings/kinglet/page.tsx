@@ -145,7 +145,7 @@ export default function KingletPost() {
             </li>
           </ul>
           <p>
-            For example, suppose I’m in Obsidian and I ask, “could you export this to PDF for me”. Until I say “PDF”, the
+            For example, suppose I’m in Google Docs and I ask, “could you export this to PDF for me”. Until I say “PDF”, the
             right answer is “not yet”. At “PDF”, it becomes the Export to PDF action, even though I’m still talking.
           </p>
           <p>
