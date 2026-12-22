@@ -257,6 +257,11 @@ export default function KingletPost() {
             to Export to PDF. The final version is trained on about 61,000 examples like these, one for each word in the
             training commands.
           </p>
+          <Fig
+            src={`${FIGS}?only=gatefit`}
+            ratio="760 / 392"
+            title="How often the gate ranks the right candidate first over 8,400 training steps: 46% to 92% on held-out training commands"
+          />
 
           <h3>The action decision model</h3>
           <p>
