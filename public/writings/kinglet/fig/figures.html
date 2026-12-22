@@ -79,6 +79,8 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
   <figure class="csf-fig" id="data"><div class="stage"><div class="fig-title"><span class="tag no">Synthetic data</span><span class="tt">How one screen becomes training examples</span></div><svg viewBox="0 0 760 484" role="img" aria-label="How the training data is made. Step 1: pick one action from the list of a captured screen, here Export to PDF. Step 2: a larger teacher model writes several commands for it, some direct and some casual. Step 3: a checker model sees the screen and the command but not the answer, and picks an action. A command is kept only if the checker picks the intended action. Step 4: each kept command is cut at every word. Each cut is labelled not yet until the command is complete, and with the action after that."></svg></div></figure>
 
   <figure class="csf-fig" id="frontier"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Accuracy against earliness on the blind test set</span></div><svg viewBox="0 0 760 408" role="img" aria-label="Accuracy against earliness on the blind test set of 356 commands. Kinglet at its three eagerness settings: most careful, 89% of commands right and acts before the pause on 37% of steps; balanced, 87% and 47%; as shipped, 87% and 52%. Off-the-shelf d1-2B behind the same gate at the same three settings: 72% and 20%, 72% and 24%, 70% and 26%. A large cloud model that waits for the end of the sentence: 89% and never early."></svg></div></figure>
+
+  <figure class="csf-fig" id="pick"><div class="stage"><div class="fig-title"><span class="tag no">The action decision model</span><span class="tt">Picking the right candidate, as it trains</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model’s accuracy at picking the right candidate at the last word of a step, during its first training run of 276 steps. On held-out training commands it goes from 81% before training to 93% at step 150, the checkpoint that was kept, and stays near 94% after. On the test set it goes from 82% before training to 90% with the kept checkpoint."></svg></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -398,6 +400,36 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
   s += `<text x="${X(K[0][0])}" y="${Y(K[0][1]) - 27}" font-size="12" font-weight="600" text-anchor="middle" class="t-ours" ${halo}>Kinglet, most careful setting</text><text x="${X(K[0][0])}" y="${Y(K[0][1]) - 12}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>89% right, early on 37%</text>`;
   s += `<text x="${X(K[1][0]) - 4}" y="${Y(K[1][1]) + 20}" font-size="11.5" text-anchor="end" class="t-mut" ${halo}>balanced</text>`;
   s += `<text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 30}" font-size="14.5" font-weight="700" text-anchor="middle" class="t-ours" ${halo}>Kinglet, as shipped</text><text x="${X(K[2][0]) + 4}" y="${Y(K[2][1]) + 47}" font-size="11.5" text-anchor="middle" class="t-mut" ${halo}>87% right, early on 52% of steps</text>`;
+  svg.innerHTML = s;
+})();
+
+// ---------- The action model: picking the right candidate over training steps (static) ----------
+// results/posttrain-v1/pt-d1-2b-k32: held-out split of the training commands (395 steps), top-1 at the last word.
+// Kept checkpoint = step 150 (lowest held-out loss). Test set (363 steps): 82.0% before, 89.7% after.
+(function () {
+  const svg = document.querySelector('#pick svg');
+  const P = [[0, 80.8], [50, 91.1], [100, 92.2], [150, 93.2], [200, 94.4], [250, 93.9], [276, 93.9]];
+  const T = [[0, 82.0], [150, 89.7]], KEPT = 150;
+  const XA = 62, XB = 640, YA = 262, YB = 34, X1 = 300, Y0 = 70, Y1 = 100;
+  const X = v => XA + (XB - XA) * v / X1, Y = v => YA - (YA - YB) * (v - Y0) / (Y1 - Y0);
+  const halo = 'style="paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round"';
+  let s = '';
+  [70, 80, 90, 100].forEach(v => { s += `<line x1="${XA}" y1="${Y(v)}" x2="${XB}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="1"/><text x="${XA - 10}" y="${Y(v) + 4}" font-size="11.5" text-anchor="end" class="t-mut">${v}%</text>`; });
+  [0, 50, 100, 150, 200, 250, 300].forEach(v => { s += `<text x="${X(v)}" y="${YA + 20}" font-size="11.5" text-anchor="middle" class="t-mut">${v}</text>`; });
+  s += `<text x="${(XA + XB) / 2}" y="${YA + 42}" font-size="12" text-anchor="middle" class="cap">Training steps</text>`;
+  // the checkpoint that was kept
+  s += `<line x1="${X(KEPT)}" y1="${YB - 6}" x2="${X(KEPT)}" y2="${YA}" stroke="var(--hair)" stroke-width="1.2" stroke-dasharray="3 5"/><text x="${X(KEPT) + 8}" y="${YB + 2}" font-size="11.5" class="t-mut">checkpoint kept, lowest held-out loss</text>`;
+  s += `<path d="${P.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  P.forEach(p => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="${p[0] === KEPT ? 5.5 : 3.6}" class="fillc"/>`; });
+  s += `<text x="${X(0) + 12}" y="${Y(80.8) + 16}" font-size="13" font-weight="700" class="t-ours" ${halo}>81%</text>`;
+  s += `<text x="${X(KEPT) - 10}" y="${Y(93.2) - 10}" font-size="14" font-weight="700" text-anchor="end" class="t-ours" ${halo}>93%</text>`;
+  s += `<text x="${X(276) + 12}" y="${Y(93.9) + 5}" font-size="13" font-weight="700" class="t-ours">94%</text>`;
+  // the test set, measured before training and with the kept checkpoint
+  T.forEach(p => { s += `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`; });
+  s += `<text x="${X(0) + 12}" y="${Y(82.0) - 8}" font-size="13" font-weight="700" class="t-ink" ${halo}>82%</text><text x="${X(KEPT) + 12}" y="${Y(89.7) + 16}" font-size="14" font-weight="700" class="t-ink" ${halo}>90%</text>`;
+  // legend
+  s += `<line x1="396" y1="196" x2="422" y2="196" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/><text x="432" y="200.500" font-size="13" font-weight="600" class="t-ink">Held-out training commands</text>`;
+  s += `<circle cx="409" cy="222" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="432" y="226.500" font-size="13" font-weight="600" class="t-2">Test set, before and after</text>`;
   svg.innerHTML = s;
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };

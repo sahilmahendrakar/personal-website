@@ -273,6 +273,11 @@ export default function KingletPost() {
             The action model is d1-2B with a LoRA adapter, which adds 16.5M weights, under 1% of the model. After training
             it picks the right candidate on about 90% of steps, up from 82% before.
           </p>
+          <Fig
+            src={`${FIGS}?only=pick`}
+            ratio="760 / 392"
+            title="The action model’s accuracy at picking the right candidate over 276 training steps: 81% to 93% on held-out training commands, and 82% to 90% on the test set"
+          />
           <p>
             It had one clear weak spot. When nothing on the screen was the right answer, like a request that should be
             handed off, it was right only 64% of the time. So I generated a second round of data with hard cases like these
