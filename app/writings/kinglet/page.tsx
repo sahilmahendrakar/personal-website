@@ -120,8 +120,8 @@ export default function KingletPost() {
           />
           <p>
             On a blind test set of one-step commands, Kinglet gets 87% right. The same system with the off-the-shelf base
-            model gets 70%, and a frontier model that waits for the user to finish gets 89%. Kinglet also acts before a pause
-            on about half of the steps. Multi-step tasks are harder, and Kinglet is still well behind a frontier model there.
+            model gets 70%, and a frontier model that waits for the user to finish gets 89%. Kinglet can also act while
+            you’re still talking. Multi-step tasks are harder, and Kinglet is still well behind a frontier model there.
           </p>
           <p>In this post, I will go over how Kinglet was trained, including what didn’t work.</p>
 
