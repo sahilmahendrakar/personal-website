@@ -100,7 +100,7 @@ export default function KingletPost() {
         <div className="pd-col post-body">
           <p>
             Last week I released <Link href="/writings/opendive">OpenDive</Link>, an open-source, local-first alternative to
-            OpenAI’s Skydive. OpenDive listens to what a user says and carries it out on their laptop by opening apps,
+            OpenAI’s <a href="https://openai.com/index/meet-skydive/">Skydive</a>. OpenDive listens to what a user says and carries it out on their laptop by opening apps,
             clicking, typing, etc., while the user is still talking.
           </p>
           <p>
