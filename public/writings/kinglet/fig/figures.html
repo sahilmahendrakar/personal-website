@@ -435,7 +435,7 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
   s += `<text x="${X(0) + 12}" y="${Y(82.0) - 8}" font-size="13" font-weight="700" class="t-ink" ${halo}>82%</text><text x="${X(KEPT) + 12}" y="${Y(89.7) + 16}" font-size="14" font-weight="700" class="t-ink" ${halo}>90%</text>`;
   // legend
   s += `<line x1="396" y1="196" x2="422" y2="196" stroke="var(--ours)" stroke-width="2.8" stroke-linecap="round"/><text x="432" y="200.500" font-size="13" font-weight="600" class="t-ink">Held-out training commands</text>`;
-  s += `<circle cx="409" cy="222" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="432" y="226.500" font-size="13" font-weight="600" class="t-2">Test set, before and after</text>`;
+  s += `<circle cx="409" cy="222" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><text x="432" y="226.500" font-size="13" font-weight="600" class="t-2">Test set</text>`;
   svg.innerHTML = s;
 })();
 
