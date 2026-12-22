@@ -383,7 +383,7 @@ export default function KingletPost() {
             one.
           </p>
           <p>
-            Kinglet has accuracy comparable to frontier models, though it acts much quicker.
+            On one-step commands, Kinglet has accuracy comparable to a frontier model, though it acts much quicker.
           </p>
 
           <h2 id="what-didnt-work">What didn’t work</h2>
