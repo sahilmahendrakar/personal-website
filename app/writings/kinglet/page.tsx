@@ -403,8 +403,8 @@ export default function KingletPost() {
             </li>
             <li>
               <strong>Distilling the action model into the gate.</strong> Off the shelf, d1-2B picked the right action
-              more often than the trained gate did (74% against 68%). So I tried training the gate to match d1-2B’s scores
-              as well as the labels. Across five runs the gate didn’t pick the right action any more often, and it got
+              more often than an early version of the gate did on the test set (74% against 68%). So I tried training the
+              gate to match d1-2B’s scores as well as the labels. Across five runs the gate didn’t pick the right action any more often, and it got
               worse at building the shortlist. The right action was in its top 32 on 94% of steps instead of 98%.
             </li>
             <li>
