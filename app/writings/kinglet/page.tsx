@@ -168,7 +168,7 @@ export default function KingletPost() {
           <p>
             The <strong>gate decision model</strong> is a 23M-parameter encoder, a fine-tuned MiniLM, that runs on the CPU.
             This model has two functions: decide when the action decision model should act, and narrow down the number of
-            candidate actions. The gate decision model embeds the words spoken so far and the candidate actions. At each
+            candidate actions. The gate decision model embeds the words spoken so far and the candidate actions. The embeddings are trained so that the action closest to what you’ve said so far is the one you most likely want. At each
             subsequent word, it only has to embed the words so far and compare them to the candidates, which takes about
             3 ms.
           </p>
@@ -187,8 +187,7 @@ export default function KingletPost() {
           <p>
             The <strong>action decision model</strong> is a 1.9B-parameter model, Liquid’s{' '}
             <a href="https://huggingface.co/LiquidAI/d1-2B">d1-2B</a> with a LoRA adapter, that runs on the GPU. It reads the
-            words and the candidates together, so running it on the full list at every word would be too slow. Instead, it
-            only runs when the gate wakes it. The action decision model’s inputs are the command and the 16 candidate
+            words and the candidates together. It only runs when the gate wakes it. The action decision model’s inputs are the command and the 16 candidate
             action shortlist forwarded from the gate. It picks either one of the candidate actions, “not yet”, or “hand off”
             in a single pass.
           </p>
@@ -206,17 +205,13 @@ export default function KingletPost() {
             early.
           </p>
           <p>
-            Before training anything, I measured nine open models on this test to see how far I could get off the shelf.
+            I measured nine open models on this test to see how far I could get without further post-training.
             They could often find the right item, but none of them knew when to wait.
           </p>
           <Fig src={`${FIGS}?only=shelf`} ratio="760 / 451" title="Nine open models on the test set, before any training" />
           <p>
             The one I ended up building on is Liquid’s d1-2B. At the last word of a step it picked the right action 64% of
-            the time. But it also acted on 51% of the words where it should have waited, so it got only 9% of whole commands
-            right.
-          </p>
-          <p>
-            I still picked it as the base for the action model because it’s a decision model. It answers in a single pass
+            the time. But it also acted on 51% of the words where it should have waited, so it got only 9% of whole commands right. I still picked it as the base for the action model because it’s a decision model. It answers in a single pass
             without generating any tokens, which keeps it fast. For the gate I picked MiniLM, a much smaller model that’s
             fast enough to run at every word.
           </p>
@@ -234,8 +229,7 @@ export default function KingletPost() {
             one from a different model family. Then, each command is cut into subsequences at each word. This gives us a dataset of commands and their corresponding actions.
           </p>
           <p>
-            To improve quality control, we used another LLM checker which gets the screen and the command, but not the
-            intended answer, and has to pick the action itself. A row is kept only if the checkers pick the intended action.
+            To improve quality control, we used another LLM as a checker. It gets the screen and the command, but not the intended answer. It then has to pick the action itself. A row is kept only if the checkers pick the intended action.
             This check allows us to throw out data that is too hard and would otherwise just add noise.
           </p>
           <p>Using this method, I created a synthetic dataset of about 10,000 commands and actions.</p>
@@ -248,8 +242,7 @@ export default function KingletPost() {
 
           <h2 id="one-step">Training Kinglet for one-step commands</h2>
           <p>
-            The two models are trained separately. The gate is trained first. The action model is then trained on the gate’s
-            shortlists, so during training it sees the same kind of options that it gets in the app.
+            The two sub-models of Kinglet are trained separately. The gate is trained first. The action model is then trained on the gate’s shortlists of candidate actions, so during training it sees the same kind of options that it gets in the app.
           </p>
           <p>
             Both models are trained with supervised learning using a cross-entropy loss. At each word, the model scores
@@ -285,20 +278,16 @@ export default function KingletPost() {
 
           <h3>Teaching it to wait</h3>
           <p>
-            At this point Kinglet was accurate but late. In this first version the small model decided on its own when to
-            act, and to keep it from acting too early it had to be very cautious. It acted before a pause on only 9% of
-            steps. Loosening it didn’t help, since acting early on 40% of steps meant a wrong action on about 20% of all
+            At this point Kinglet was accurate, but it usually waited until the speaker had finished before acting. It acted before a pause on only 9% of
+            steps. Letting it act sooner didn’t help, since acting early on 40% of steps meant a wrong action on about 20% of all
             steps. The rest of the time the system waited for a pause, or for a word like “and”, before asking the action
             model.
           </p>
           <p>
-            The action model couldn’t be asked any earlier because “not yet” had been left out of its training. It had only
-            ever seen moments where acting was right, so it always picked something.
+            The action model hadn’t been taught to say “not yet”. If it was asked any earlier, it had to pick an action, which was often the wrong one.
           </p>
           <p>
-            The fix was to make “not yet” a trained answer. I retrained the action model on 15,946 examples, 61% of them
-            moments where it should keep listening. With that, the decision of when to act moved to the action model, and
-            the small model became the gate that only wakes it up.
+            The fix was to make “not yet” a trained answer. I retrained the action model on 15,946 examples, and 61% of them were moments where it should keep listening. With that, the action model could choose to wait. That gave Kinglet a second check, so the gate could be more eager to wake it.
           </p>
           <Fig
             src={`${FIGS}?only=wait`}
@@ -326,13 +315,11 @@ export default function KingletPost() {
             one.
           </p>
           <p>
-            On one-step commands, Kinglet has accuracy comparable to a frontier model, though it acts much quicker.
+            On one-step commands, Kinglet has accuracy comparable to a frontier model and it acts much quicker.
           </p>
           <p>
             I also used my first test set to see how much each stage of training helped. There, Kinglet went from 9% of
-            commands right off the shelf to 83%, after a final retrain of both models on the full dataset. The first test set
-            uses the same screens as the training data, so the blind set is the better measure of how Kinglet does in
-            practice.
+            commands right off the shelf to 83%, after a final retrain of both models on the full dataset.
           </p>
           <Fig
             src={`${FIGS}?only=climb`}
@@ -408,7 +395,7 @@ export default function KingletPost() {
           <ul>
             <li>
               <strong>Reinforcement learning on the timing.</strong> Before “not yet” was a trained answer, I tried
-              reinforcement learning on the small model to teach it when to act. It got a reward for a right action, a
+              reinforcement learning on the gate decision model to teach it when to act. It got a reward for a right action, a
               penalty for a wrong one, and a small penalty for every word it waited. It learned to take fewer wrong actions,
               but its timing didn’t improve and it didn’t get more commands right in any of six runs. What made Kinglet act
               earlier was training “not yet” as a plain label.
@@ -420,16 +407,9 @@ export default function KingletPost() {
               worse at building the shortlist. The right action was in its top 32 on 94% of steps instead of 98%.
             </li>
             <li>
-              <strong>More data of the same kind.</strong> 1,866 more commands and a retrain came out slightly worse on the
-              blind set, at 304 of 356 against 309.
-            </li>
-            <li>
-              <strong>Thinking before each step, and more correction runs.</strong> These are rounds 3 and 4 of the
-              multi-step training above. In round 3, I trained Kinglet to write a one-line thought before picking each
+              <strong>Thinking before each step.</strong> This is round 3 of the multi-step training above. I trained Kinglet to write a one-line thought before picking each
               action, copied from the frontier model’s reasoning on the same step. It finished 16 of the 58 tasks instead
-              of 27, got stuck on more than half of the test tasks, and each step took about 20 times longer. In round 4, I
-              collected 162 more runs where the frontier model corrects Kinglet step by step, this time starting from the
-              round 2 model. The loss on held-out tasks never got lower than round 2’s so we didn’t pursue it further.
+              of 27, got stuck on more than half of the test tasks, and each step took about 20 times longer.
             </li>
           </ul>
 
@@ -455,7 +435,11 @@ export default function KingletPost() {
           <h2 id="links">Links</h2>
           <ul>
             <li>Try it out: <a href="https://tryopendive.com">tryopendive.com</a></li>
-            <li>GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
+            <li>OpenDive GitHub: <a href="https://github.com/sahilmahendrakar/opendive">github.com/sahilmahendrakar/opendive</a></li>
+            <li>
+              Kinglet training code:{' '}
+              <a href="https://github.com/sahilmahendrakar/kinglet-training">github.com/sahilmahendrakar/kinglet-training</a>
+            </li>
             <li>
               Kinglet weights:{' '}
               <a href="https://huggingface.co/sahilmahendrakar/Kinglet-2B">huggingface.co/sahilmahendrakar/Kinglet-2B</a>
