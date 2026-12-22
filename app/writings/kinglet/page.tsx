@@ -131,7 +131,7 @@ export default function KingletPost() {
           <p>
             Kinglet has two inputs. The first is the words that have been said so far. The second is a list of everything on
             the screen that OpenDive could interact with, like menu items, buttons and text fields. As mentioned in a
-            previous article about how OpenDive works, Kinglet does not take in an image screenshot as input, but rather a
+            previous <Link href="/writings/opendive">article about how OpenDive works</Link>, Kinglet does not take in an image screenshot as input, but rather a
             text representation of the screen that comes from the macOS Accessibility API.
           </p>
           <p>After every word, Kinglet has to answer with one of three things:</p>
@@ -155,6 +155,11 @@ export default function KingletPost() {
             So the model has two things to get right at every word. It has to determine if it has heard enough to act, and
             it has to pick the right candidate action out of a few hundred.
           </p>
+          <Fig
+            src={`${FIGS}?only=io`}
+            ratio="760 / 369"
+            title="Kinglet’s inputs and outputs: the words so far and the screen as a list go in, and one answer comes out after every word"
+          />
 
           <h2 id="how-it-works">How Kinglet works</h2>
           <p>
@@ -176,9 +181,9 @@ export default function KingletPost() {
           </p>
           <Fig
             src={`${FIGS}?only=gate`}
-            ratio="760 / 521"
-            title="The gate’s embeddings for “could you export this to PDF for me”, word by word"
-            caption="The gate’s real embeddings for this command. Each dot’s distance from the center is its distance from the words so far. The direction only spreads the dots out."
+            ratio="760 / 531"
+            title="The gate’s embedding space for “could you export this to PDF for me”, word by word"
+            caption="The gate’s embedding space for this command, from the real embeddings. Each dot’s distance from the center is its distance from the words so far. The direction only spreads the dots out."
           />
           <p>
             The <strong>action decision model</strong> is a 1.9B-parameter model, Liquid’s{' '}
@@ -188,6 +193,11 @@ export default function KingletPost() {
             action shortlist forwarded from the gate. It picks either one of the candidate actions, “not yet”, or “hand off”
             in a single pass.
           </p>
+          <Fig
+            src="/writings/opendive/fig/kingletarch.html?only=kingletarch"
+            ratio="760 / 396"
+            title="Inside Kinglet: the gate decision model and the action decision model"
+          />
 
           <h2 id="off-the-shelf">Starting from off-the-shelf models</h2>
           <p>

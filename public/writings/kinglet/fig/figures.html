@@ -63,7 +63,9 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 <div class="wrap">
   <div class="top"><span class="lab">Colours</span><div class="seg" id="theme"><button data-t="charcoal" aria-selected="true">Charcoal, like the cover</button><button data-t="cream" aria-selected="false">Cream</button></div></div>
 
-  <figure class="csf-fig" id="gate"><div class="stage"><div class="fig-title"><span class="tag no">Inside the gate</span><span class="tt">How far each option is from the words so far</span></div><svg viewBox="0 0 760 456" role="img" aria-label="The gate’s embeddings for the command could you export this to PDF for me, word by word. The words so far are in the center and every option is a dot, placed at its real distance from the words. For the first five words “not yet” is the closest dot. At the word PDF, Export to PDF moves in closer than “not yet” and the gate wakes the action model."></svg>
+  <figure class="csf-fig" id="io"><div class="stage"><div class="fig-title"><span class="tag no">What Kinglet has to do</span><span class="tt">Two inputs, and one answer after every word</span></div><svg viewBox="0 0 760 306" role="img" aria-label="Kinglet’s inputs and outputs. Inputs: the words so far, from speech-to-text, and the screen as a list of a few hundred candidate actions, from the macOS Accessibility API. After every word Kinglet gives one answer: an action, which is one of the candidates, or not yet, or hand off."></svg></div></figure>
+
+  <figure class="csf-fig" id="gate"><div class="stage"><div class="fig-title"><span class="tag no">Inside the gate</span><span class="tt">The gate’s embedding space, one word at a time</span></div><svg viewBox="0 0 760 476" role="img" aria-label="The gate’s embeddings for the command could you export this to PDF for me, word by word. The words so far are in the center and every option is a dot, placed at its real distance from the words. For the first five words “not yet” is the closest dot. At the word PDF, Export to PDF moves in closer than “not yet” and the gate wakes the action model."></svg>
     <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
 
   <figure class="csf-fig" id="shelf"><div class="stage"><div class="fig-title"><span class="tag no">Off the shelf</span><span class="tt">Nine open models on the test set, before any training</span></div><svg viewBox="0 0 760 414" role="img" aria-label="Nine open models before any training. Share of steps where the model picks the right action at the last word, share of words where it acts when it should have waited, and share of whole commands right. d1-2B: 64%, 51%, 9%. d1-3B: 58%, 29%, 19%. Qwen3.5-4B: 58%, 35%, 12%. d1-omni-600M: 52%, 87%, 0%. gte-reranker-modernbert: 49%, 91%, 0%. bge-reranker-v2-m3: 49%, 94%, 0%. all-MiniLM-L6-v2: 45%, 85%, 2%. ms-marco-MiniLM-L6: 43%, 86%, 0%. Laya: 19%, 11%, 11%."></svg>
@@ -215,9 +217,10 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="7" class="fillc" opacity="${seen}"/><text x="${(ex + 12).toFixed(1)}" y="${(ey + 4.5).toFixed(1)}" font-size="13.5" font-weight="700" class="t-ours" ${halo} opacity="${seen}">Export to PDF</text>`;
     s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" fill="var(--ink)" opacity="${seen}"/><text x="${(px - 12).toFixed(1)}" y="${(py + 4.5).toFixed(1)}" font-size="13.5" font-weight="700" text-anchor="end" class="t-ink" ${halo} opacity="${seen}">“not yet”</text>`;
     s += `<circle cx="${CX}" cy="${CY}" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+    s += `<text x="20" y="${CY + 204}" class="cap">Embedding space: every dot is one option’s embedding</text>`;
     // right side: the two distances and what the gate does
     const BX = 480, BW = 250, bar = (y, name, d, cls, col) => `<text x="${BX}" y="${y}" font-size="14" font-weight="600" class="${cls}">${name}</text><text x="${BX + BW}" y="${y}" font-size="14" font-weight="600" text-anchor="end" class="${cls}">${k < 0 ? '' : d.toFixed(2)}</text><rect x="${BX}" y="${y + 9}" width="${BW}" height="7" rx="3.5" class="track"/><rect x="${BX}" y="${y + 9}" width="${k < 0 ? 0 : (BW * Math.min(1, d)).toFixed(1)}" height="7" rx="3.5" fill="var(--${col})"/>`;
-    s += `<text x="${BX}" y="98" class="cap">Distance from the words so far</text>`;
+    s += `<text x="${BX}" y="98" class="cap">Distance in embedding space from the words so far</text>`;
     s += bar(128, '“not yet”', dny, 't-ink', 'ink');
     s += `<text x="${BX}" y="176" class="cap">The closest candidate</text>`;
     s += bar(202, nname, dn, nname === 'Export to PDF' ? 't-ours' : 't-2', nname === 'Export to PDF' ? 'ours' : 'ink-2');
@@ -293,6 +296,29 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     return s;
   }
   csf('climb', { D, rate: 1, draw });
+})();
+
+// ---------- What Kinglet has to do: inputs and outputs (static) ----------
+(function () {
+  const svg = document.querySelector('#io svg');
+  const pill = (x, y, w, t, on) => `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" ${on ? 'class="slot"' : 'fill="none" stroke="var(--hair)" stroke-width="1.2"'}/><text x="${x + w / 2}" y="${y + 16.5}" font-size="12" font-weight="600" text-anchor="middle" class="t-2">${t}</text>`;
+  const arrow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2 - 7} ${y2}" class="wire-on"/><path d="M${x2 - 8} ${y2 - 4.5}l7 4.5-7 4.5" class="wire-on" stroke-linejoin="round"/>`;
+  let s = `<text x="20" y="14" class="cap">Inputs</text><text x="500" y="14" class="cap">One answer, after every word</text>`;
+  // input 1: the words so far
+  s += `<rect x="20" y="26" width="290" height="104" rx="12" class="box"/><text x="36" y="52" font-size="14.5" font-weight="700" class="t-ink">The words so far</text><text x="36" y="70" font-size="11.5" class="t-mut">from speech-to-text, updated at every word</text>`;
+  s += `<text x="36" y="106" font-size="16" font-weight="500"><tspan class="t-ink">could you export this to PDF</tspan><tspan class="t-mut" opacity=".4"> for me</tspan></text>`;
+  // input 2: the screen as a list
+  s += `<rect x="20" y="144" width="290" height="142" rx="12" class="box"/><text x="36" y="170" font-size="14.5" font-weight="700" class="t-ink">The screen, as a list of candidates</text><text x="36" y="188" font-size="11.5" class="t-mut">from the macOS Accessibility API, no screenshot</text>`;
+  s += pill(36, 204, 104, 'Export to PDF', 1) + pill(148, 204, 78, 'New note', 1) + pill(234, 204, 58, 'Undo', 1) + pill(36, 236, 62, 'Copy', 1) + pill(106, 236, 84, 'Open file', 1);
+  s += `<text x="202" y="252.5" font-size="12" class="t-mut">and a few</text><text x="36" y="277" font-size="12" class="t-mut">hundred more, from every menu and button</text>`;
+  // Kinglet
+  s += arrow(310, 78, 356, 142) + arrow(310, 215, 356, 170);
+  s += `<rect x="356" y="122" width="96" height="68" rx="12" class="store-on"/><text x="404" y="152" font-size="16" font-weight="700" text-anchor="middle" class="t-ink">Kinglet</text><text x="404" y="171" font-size="11.5" text-anchor="middle" class="t-mut">at every word</text>`;
+  // answers
+  const out = (y, title, sub, on) => `<rect x="500" y="${y}" width="240" height="68" rx="12" ${on ? 'class="fillc"' : 'class="box"'}/><text x="516" y="${y + 29}" font-size="14.5" font-weight="700" ${on ? 'fill="#10151c"' : 'class="t-ink"'}>${title}</text><text x="516" y="${y + 48}" font-size="12" font-weight="500" ${on ? 'fill="#10151c"' : 'class="t-mut"'}>${sub}</text>`;
+  s += arrow(452, 144, 500, 60) + arrow(452, 156, 500, 156) + arrow(452, 168, 500, 252);
+  s += out(26, 'An action', 'one of the candidates, like Export to PDF', 1) + out(122, 'Not yet', 'keep listening') + out(218, 'Hand off', 'the request needs a bigger model');
+  svg.innerHTML = s;
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };
 document.querySelectorAll('#theme button').forEach(b => b.onclick = () => setTheme(b.dataset.t));
