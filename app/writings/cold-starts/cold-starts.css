@@ -80,3 +80,19 @@
 .csf .post-body .csf-table tbody tr:last-child td { border-top: 1px solid var(--foreground); }
 .csf .post-body p.csf-note { margin-top: 0.75em; font-size: 0.8125rem; line-height: 1.5; color: var(--muted-foreground); }
 .csf .post-body .csf-table .pd-table { min-width: 600px; }
+
+/* Dark mode (the site sets .dark on <html> from the reader's system setting) */
+.dark .csf .csf-fig {
+  --paper: #0e0f11; --ink: #f2f3f5; --ink-2: #c9ccd2; --muted: #8b919c; --hair: #2a2d33; --grid: #1c1e22; --soft: #16181b;
+  --ours: #5e9be6; --gpt: #e9784d; --slot: #1f2227;
+}
+.dark .csf .post-body pre { background: #0e0f11; border-color: #1f2c3d; color: #d6dde8; }
+.dark .csf .seg button[aria-selected="true"] { box-shadow: 0 0 0 1px var(--hair); }
+.dark .csf .csf-fig.is-max { box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7); }
+.dark .csf .csf-backdrop { background: rgba(0, 0, 0, 0.65); }
+.dark .csf .post-body pre.hl .t-k, .dark .csf .post-body pre.hl .t-b { color: #6fa8ee; }
+.dark .csf .post-body pre.hl .t-s { color: #5fc08f; }
+.dark .csf .post-body pre.hl .t-c { color: #7b828d; }
+.dark .csf .post-body pre.hl .t-d { color: #e0a060; }
+.dark .csf .post-body pre.hl .t-n { color: #ef8a63; }
+.dark .csf .post-body pre.hl .t-fn, .dark .csf .post-body pre.hl .t-call { color: #a98bec; }
