@@ -385,11 +385,6 @@ export default function KingletPost() {
           <p>
             Kinglet has accuracy comparable to frontier models, though it acts much quicker.
           </p>
-          <p>
-            Of Kinglet’s 47 misses on the blind set, 30 are a wrong answer at the end of a step and 9 are a wrong action
-            taken early. The gate is rarely the cause. The right action is in its shortlist on 344 of 348 steps, so most of
-            the misses are the action model picking the wrong answer.
-          </p>
 
           <h2 id="what-didnt-work">What didn’t work</h2>
           <p>Not everything I tried made it into Kinglet:</p>
