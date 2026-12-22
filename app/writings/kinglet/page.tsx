@@ -383,9 +383,7 @@ export default function KingletPost() {
             one.
           </p>
           <p>
-            So Kinglet gets within seven commands of a large cloud model, and on about half of the steps it has already
-            acted correctly by the time someone stops talking. Under the same end-to-end scoring, the first test set comes out at
-            263 of 310 (85%).
+            Kinglet has accuracy comparable to frontier models, though it acts much quicker.
           </p>
           <p>
             Of Kinglet’s 47 misses on the blind set, 30 are a wrong answer at the end of a step and 9 are a wrong action
