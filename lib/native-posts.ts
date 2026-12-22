@@ -127,7 +127,7 @@ export const KINGLET_POST: PostData = {
   contentHtml: '',
   substackUrl: '',
   coverImage: '/writings/kinglet/img/cover.gif',
-  readingMinutes: 8,
+  readingMinutes: 11,
 };
 
 const NATIVE_POSTS: PostData[] = [KINGLET_POST, OPENDIVE_POST, DEMAND_FIRST_POST, PAGED_EXPERTS_POST, OWN_YOUR_INTELLIGENCE_POST, COLD_STARTS_POST, EARLYBIRD_POST, PARADEE_POST, PARADEE_11_POST, PARADEE_12_POST, PARADEE_13_POST];
