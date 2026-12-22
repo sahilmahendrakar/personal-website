@@ -83,7 +83,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
   <figure class="csf-fig" id="pick"><div class="stage"><div class="fig-title"><span class="tag no">The action decision model</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model’s accuracy at picking the right candidate at the last word of a step, during its first training run of 276 steps. On held-out training commands it goes from 81% before training to 93% at step 150, the checkpoint that was kept, and stays near 94% after. On the test set it goes from 82% before training to 90% with the kept checkpoint."></svg></div></figure>
   <figure class="csf-fig" id="gatefit"><div class="stage"><div class="fig-title"><span class="tag no">The gate decision model</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="How often the gate ranks the right candidate first at the last word of a step, on held-out training commands, during its training run of 8,400 steps. It goes from 46% before training to 92% at step 5,750, the checkpoint that was kept, and stays at 92% after."></svg></div></figure>
   <figure class="csf-fig" id="nextstep"><div class="stage"><div class="fig-title"><span class="tag no">Multi-step tasks</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="How often Kinglet picks the right next action in a multi-step task, on practice tasks kept out of training, during round 2. It goes from 34% with the one-step Kinglet to 64% at step 500, the checkpoint that was kept, and stays there."></svg></div></figure>
-  <figure class="csf-fig" id="compare"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">One-step commands and multi-step tasks</span></div><svg viewBox="0 0 760 368" role="img" aria-label="Share of commands and tasks completed. One-step commands, 356 in the blind test set: frontier model 89%, Kinglet 87%, off-the-shelf d1-2B behind Kinglet’s gate 70%. Simple multi-step tasks, 58 tasks picked because the frontier model finished them: frontier model 100% by design, Kinglet 47%, Kinglet before multi-step training 36%. Harder multi-step tasks modelled on the Skydive demos: frontier model 92%, Kinglet 22%."></svg></div></figure>
+  <figure class="csf-fig" id="compare"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">One-step commands and multi-step tasks</span></div><svg viewBox="0 0 760 228" role="img" aria-label="Share of commands and tasks completed. One-step commands, 356 in the blind test set: frontier model 89%, Kinglet 87%, off-the-shelf d1-2B behind Kinglet’s gate 70%. Multi-step tasks, 82 of them, 58 picked from ones the frontier model could finish: frontier model 98%, Kinglet 39%."></svg></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -487,25 +487,24 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
 })();
 
 // ---------- Results: one-step against multi-step, with the frontier model and the base (static) ----------
-// One-step: blind-v1 end to end, 309 / 316 / 250 of 356. Simple multi-step: 27 and 21 of 58 (the tasks were picked from ones the
-// frontier model finished, so its bar is hollow). Harder: 5 of 23 and 22 of 24. The raw d1-2B was never run on multi-step tasks.
+// One-step: blind-v1 end to end, 316 / 309 / 250 of 356. Multi-step, round 2, on the same 82 tasks: 27 of 58 simple + 5 of 24 Skydive-style
+// for Kinglet, 58 of 58 (picked that way) + 22 of 24 for the frontier model. The raw d1-2B was never run on multi-step tasks.
 (function () {
   const svg = document.querySelector('#compare svg');
   const G = [
     ['One-step commands', '356 commands in the blind test set', [['Frontier model', 316 / 356], ['Kinglet', 309 / 356], ['Off-the-shelf d1-2B', 250 / 356]]],
-    ['Simple multi-step tasks', '58 tasks, picked from ones the frontier model could finish', [['Frontier model', 1, 'by design'], ['Kinglet', 27 / 58], ['Before multi-step training', 21 / 58]]],
-    ['Harder multi-step tasks', '24 tasks, modelled on the Skydive demos', [['Frontier model', 22 / 24], ['Kinglet', 5 / 23]]],
+    ['Multi-step tasks', '82 tasks, 58 of them picked from ones the frontier model could finish', [['Frontier model', 80 / 82], ['Kinglet', 32 / 82]]],
   ];
   const XL = 20, XB = 212, BW = 440, RH = 26;
   let s = '', y = 20;
   G.forEach(([name, sub, rows], g) => {
     if (g) s += `<line x1="${XL}" y1="${y - 26}" x2="740" y2="${y - 26}" stroke="var(--grid)" stroke-width="1"/>`;
     s += `<text x="${XL}" y="${y}" font-size="14.5" font-weight="700" class="t-ink">${name}<tspan dx="12" font-size="12" font-weight="500" class="t-mut">${sub}</tspan></text>`;
-    rows.forEach(([who, v, note], i) => {
+    rows.forEach(([who, v], i) => {
       const yy = y + 14 + i * RH, us = who === 'Kinglet', w = (BW * v).toFixed(1), fill = us ? 'class="fillc"' : `fill="var(--${i ? 'muted' : 'ink-2'})"`;
       s += `<text x="${XL}" y="${yy + 13}" font-size="13" font-weight="${us ? 700 : 500}" class="${us ? 't-ours' : 't-2'}">${who}</text><rect x="${XB}" y="${yy + 2}" width="${BW}" height="14" rx="7" class="track"/>`;
-      s += note ? `<rect x="${XB + 1}" y="${yy + 3}" width="${BW - 2}" height="12" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4" stroke-dasharray="4 4"/>` : `<rect x="${XB}" y="${yy + 2}" width="${w}" height="14" rx="7" ${fill}/>`;
-      s += `<text x="${XB + BW + 12}" y="${yy + 14.5}" font-size="15" font-weight="700" class="${us ? 't-ours' : 't-ink'}">${Math.round(v * 100)}%${note ? `<tspan dx="5" font-size="11" font-weight="500" class="t-mut">${note}</tspan>` : ''}</text>`;
+      s += `<rect x="${XB}" y="${yy + 2}" width="${w}" height="14" rx="7" ${fill}/>`;
+      s += `<text x="${XB + BW + 12}" y="${yy + 14.5}" font-size="15" font-weight="700" class="${us ? 't-ours' : 't-ink'}">${Math.round(v * 100)}%</text>`;
     });
     y += 14 + rows.length * RH + 46;
   });

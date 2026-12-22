@@ -351,7 +351,7 @@ export default function KingletPost() {
           />
           <p>
             There is certainly still room for improvement here. Kinglet often says it’s done when it hasn’t completed a
-            task. On harder tasks modelled on the Skydive demos it completes 5 of 23, while the cloud model I used as the
+            task. On harder tasks modelled on the Skydive demos it completes 5 of 24, while the cloud model I used as the
             teacher completes 22 of 24, so those tasks still need hand-off. It’s also slower. A step in a multi-step task
             takes about 1.5 s on my M4 Pro MacBook, against about 265 ms for a one-step command, since the model reads about
             100 options instead of 16.
@@ -388,8 +388,8 @@ export default function KingletPost() {
           <p>On multi-step tasks, Kinglet is still well behind the frontier model. Here are the two side by side:</p>
           <Fig
             src={`${FIGS}?only=compare`}
-            ratio="760 / 428"
-            title="One-step commands: frontier model 89%, Kinglet 87%, off-the-shelf d1-2B 70%. Simple multi-step tasks: frontier model 100% by design, Kinglet 47%, 36% before multi-step training. Harder multi-step tasks: frontier model 92%, Kinglet 22%"
+            ratio="760 / 297"
+            title="One-step commands: frontier model 89%, Kinglet 87%, off-the-shelf d1-2B 70%. Multi-step tasks: frontier model 98%, Kinglet 39%"
           />
 
           <h2 id="what-didnt-work">What didn’t work</h2>
