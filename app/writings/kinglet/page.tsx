@@ -408,7 +408,11 @@ export default function KingletPost() {
             </li>
             <li>
               <strong>Thinking before each step, and more correction runs.</strong> These are rounds 3 and 4 of the
-              multi-step training above.
+              multi-step training above. In round 3, I trained Kinglet to write a one-line thought before picking each
+              action, copied from the frontier model’s reasoning on the same step. It finished 16 of the 58 tasks instead
+              of 27, got stuck on more than half of the test tasks, and each step took about 20 times longer. In round 4, I
+              collected 162 more runs where the frontier model corrects Kinglet step by step, this time starting from the
+              round 2 model. The loss on held-out tasks never got lower than round 2’s, so round 2 stayed.
             </li>
           </ul>
 
