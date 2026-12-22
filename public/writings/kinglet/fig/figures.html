@@ -71,10 +71,10 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
   <figure class="csf-fig" id="shelf"><div class="stage"><div class="fig-title"><span class="tag no">Off the shelf</span><span class="tt">Nine open models on the test set, before any training</span></div><svg viewBox="0 0 760 392" role="img" aria-label="Nine open models before any training. Share of steps where the model picks the right action at the last word, share of words where it acts when it should have waited, and share of whole commands right. d1-2B: 64%, 51%, 9%. d1-3B: 58%, 29%, 19%. Qwen3.5-4B: 58%, 35%, 12%. d1-omni-600M: 52%, 87%, 0%. gte-reranker-modernbert: 49%, 91%, 0%. bge-reranker-v2-m3: 49%, 94%, 0%. all-MiniLM-L6-v2: 45%, 85%, 2%. ms-marco-MiniLM-L6: 43%, 86%, 0%. Laya: 19%, 11%, 11%."></svg></div></figure>
 
   <figure class="csf-fig" id="wait"><div class="stage"><div class="fig-title"><span class="tag no">Teaching it to wait</span><span class="tt">The action model on held-out moments, as “not yet” is trained</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model on held-out moments during the “not yet” training run. On moments where it should wait, it goes from waiting 11% of the time to 86%. On moments where it should act, it stays at about the same level, 86% at the start and 87% at the end."></svg>
-    <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
+    </div></figure>
 
   <figure class="csf-fig" id="climb"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Whole commands right on the first test set, stage by stage</span></div><svg viewBox="0 0 760 326" role="img" aria-label="Whole commands right on the first test set at each stage. Off-the-shelf d1-2B: 9%. Trained to pick the right action: 76%. Hard cases added: 80%. “Not yet” trained as an answer: 80%, and it acts early on 30% of steps instead of 9%. Final retrain of both models: 83%."></svg>
-    <div class="bar"><span class="hint"></span><span class="ctl"></span></div></div></figure>
+    </div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -277,7 +277,7 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     s += `<line x1="300" y1="196" x2="326" y2="196" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/><text x="336" y="200.5" font-size="13" font-weight="600" class="t-2">Acts when it should act</text>`;
     return s;
   }
-  csf('wait', { D, rate: 1, draw });
+  document.querySelector('#wait svg').innerHTML = draw(D); // static: drawn once, no replay
 })();
 
 // ---------- Results: whole commands right on the first test set, stage by stage ----------
@@ -294,7 +294,7 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
     });
     return s;
   }
-  csf('climb', { D, rate: 1, draw });
+  document.querySelector('#climb svg').innerHTML = draw(D); // static: drawn once, no replay
 })();
 
 // ---------- What Kinglet has to do: inputs and outputs (static) ----------
