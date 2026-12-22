@@ -277,8 +277,8 @@ export default function KingletPost() {
           />
           <p>
             It had one clear weak spot. When nothing on the screen was the right answer, like a request that should be
-            handed off, it was right only 64% of the time. So I generated a second round of data with hard cases like these
-            written on purpose. On those steps it went from 64% to 79%.
+            handed off, it was right only 64% of the time. So I generated more data with hard cases like these written on
+            purpose. On those steps it went from 64% to 79%.
           </p>
 
           <h3>Teaching it to wait</h3>
@@ -365,7 +365,7 @@ export default function KingletPost() {
           <h2 id="results">Results</h2>
           <p>
             On my first test set, Kinglet went from 9% of one-step commands right off the shelf to 83%, after a final
-            retrain of both models on the third round of data.
+            retrain of both models on the full dataset.
           </p>
           <Fig
             src={`${FIGS}?only=climb`}

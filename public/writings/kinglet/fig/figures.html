@@ -73,7 +73,7 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
   <figure class="csf-fig" id="wait"><div class="stage"><div class="fig-title"><span class="tag no">Teaching it to wait</span><span class="tt">Accuracy over training steps</span></div><svg viewBox="0 0 760 330" role="img" aria-label="The action model on held-out moments during the “not yet” training run. On moments where it should wait, it goes from waiting 11% of the time to 86%. On moments where it should act, it stays at about the same level, 86% at the start and 87% at the end."></svg>
     </div></figure>
 
-  <figure class="csf-fig" id="climb"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Whole commands right on the first test set, stage by stage</span></div><svg viewBox="0 0 760 326" role="img" aria-label="Whole commands right on the first test set at each stage. Off-the-shelf d1-2B: 9%. Trained to pick the right action: 76%. Hard cases added: 80%. “Not yet” trained as an answer: 80%, and it acts early on 30% of steps instead of 9%. Final retrain of both models: 83%."></svg>
+  <figure class="csf-fig" id="climb"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Whole commands right on the first test set, stage by stage</span></div><svg viewBox="0 0 760 326" role="img" aria-label="Whole commands right on the first test set at each stage. Off-the-shelf d1-2B: 9%. Trained to pick the right action: 76%. Hard cases added: 80%. “Not yet” trained as an answer: 80%, and it acts early on 30% of steps instead of 9%. Final retrain of both models on the full dataset: 83%."></svg>
     </div></figure>
 
   <figure class="csf-fig" id="data"><div class="stage"><div class="fig-title"><span class="tag no">Synthetic data</span><span class="tt">How one screen becomes training examples</span></div><svg viewBox="0 0 760 484" role="img" aria-label="How the training data is made. Step 1: pick one action from the list of a captured screen, here Export to PDF. Step 2: a larger teacher model writes several commands for it, some direct and some casual. Step 3: a checker model sees the screen and the command but not the answer, and picks an action. A command is kept only if the checker picks the intended action. Step 4: each kept command is cut at every word. Each cut is labelled not yet until the command is complete, and with the action after that."></svg></div></figure>
@@ -294,7 +294,7 @@ const axisX = (t, xa, xb, y) => `<text x="${(xa + xb) / 2}" y="${y}" font-size="
 
 // ---------- Results: whole commands right on the first test set, stage by stage ----------
 (function () {
-  const S = [['Off the shelf', 'd1-2B before any training', 9], ['Trained to pick the right action', 'first round of data', 76], ['Hard cases added', 'second round of data', 80], ['“Not yet” trained as an answer', 'same accuracy, but it acts early on 30% of steps instead of 9%', 80], ['Final retrain of both models', 'third round of data', 83]];
+  const S = [['Off the shelf', 'd1-2B before any training', 9], ['Trained to pick the right action', '', 76], ['Hard cases added', '', 80], ['“Not yet” trained as an answer', 'same accuracy, but it acts early on 30% of steps instead of 9%', 80], ['Final retrain of both models', 'on the full dataset', 83]];
   const Y0 = 10, RH = 58, XB = 20, BW = 640, D = 3.2;
   function draw(t) {
     let s = '';
