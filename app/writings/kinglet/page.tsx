@@ -241,6 +241,12 @@ export default function KingletPost() {
           </p>
           <p>Using this method, I created a synthetic dataset of about 10,000 commands and actions.</p>
 
+          <Fig
+            src={`${FIGS}?only=data`}
+            ratio="760 / 537"
+            title="How the training data is made: pick an action on a captured screen, a teacher model writes commands for it, a checker picks blind, and each kept command is cut at every word"
+          />
+
           <h2 id="one-step">Training Kinglet for one-step commands</h2>
           <p>
             The two models are trained separately. The gate is trained first. The action model is then trained on the gate’s
@@ -248,7 +254,9 @@ export default function KingletPost() {
           </p>
           <p>
             Both models are trained with supervised learning using a cross-entropy loss. At each word, the model scores
-            every candidate action. The loss is computed against the correct answer from the dataset.
+            every candidate action. The loss is computed against the correct answer from the dataset. The gate is
+            fine-tuned in full. The action model is trained with a LoRA adapter of rank 16 and its base weights are
+            frozen. For both models, I kept the checkpoint with the lowest loss on a held-out set.
           </p>
 
           <h3>The gate decision model</h3>

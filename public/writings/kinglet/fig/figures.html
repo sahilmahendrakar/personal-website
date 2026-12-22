@@ -75,6 +75,8 @@ body.cream .csf-fig{--paper:#f6f1e7;--ink:#1c1c1e;--ink-2:#3b3a38;--muted:#7d786
 
   <figure class="csf-fig" id="climb"><div class="stage"><div class="fig-title"><span class="tag no">Results</span><span class="tt">Whole commands right on the first test set, stage by stage</span></div><svg viewBox="0 0 760 326" role="img" aria-label="Whole commands right on the first test set at each stage. Off-the-shelf d1-2B: 9%. Trained to pick the right action: 76%. Hard cases added: 80%. “Not yet” trained as an answer: 80%, and it acts early on 30% of steps instead of 9%. Final retrain of both models: 83%."></svg>
     </div></figure>
+
+  <figure class="csf-fig" id="data"><div class="stage"><div class="fig-title"><span class="tag no">Synthetic data</span><span class="tt">How one screen becomes training examples</span></div><svg viewBox="0 0 760 484" role="img" aria-label="How the training data is made. Step 1: pick one action from the list of a captured screen, here Export to PDF. Step 2: a larger teacher model writes several commands for it, some direct and some casual. Step 3: a checker model sees the screen and the command but not the answer, and picks an action. A command is kept only if the checker picks the intended action. Step 4: each kept command is cut at every word. Each cut is labelled not yet until the command is complete, and with the action after that."></svg></div></figure>
 </div>
 <div class="csf-backdrop" hidden></div>
 <script>
@@ -317,6 +319,50 @@ function playhead(t, xOf = tx) { const x = xOf(t).toFixed(1); return `<line x1="
   const out = (y, title, sub, on) => `<rect x="500" y="${y}" width="240" height="68" rx="12" ${on ? 'class="fillc"' : 'class="box"'}/><text x="516" y="${y + 29}" font-size="14.5" font-weight="700" ${on ? 'fill="#10151c"' : 'class="t-ink"'}>${title}</text><text x="516" y="${y + 48}" font-size="12" font-weight="500" ${on ? 'fill="#10151c"' : 'class="t-mut"'}>${sub}</text>`;
   s += arrow(452, 144, 500, 60) + arrow(452, 156, 500, 156) + arrow(452, 168, 500, 252);
   s += out(26, 'An action', 'one of the candidates, like Export to PDF', 1) + out(122, 'Not yet', 'keep listening') + out(218, 'Hand off', 'the request needs a bigger model');
+  svg.innerHTML = s;
+})();
+
+// ---------- Synthetic data: from one screen to training examples (static) ----------
+(function () {
+  const svg = document.querySelector('#data svg');
+  const LX = 20, TX = 56, BX = 292, BW = 448, PX = BX + 18, RX = BX + BW - 18;
+  const dark = '#10151c';
+  const step = (n, y, title, a, b) => `<circle cx="${LX + 13}" cy="${y + 22}" r="12.5" fill="none" stroke="var(--hair)" stroke-width="1.3"/><text x="${LX + 13}" y="${y + 26.5}" font-size="13" font-weight="700" text-anchor="middle" class="t-ink">${n}</text>`
+    + `<text x="${TX}" y="${y + 27}" font-size="14.5" font-weight="700" class="t-ink">${title}</text><text x="${TX}" y="${y + 46}" font-size="11.5" class="t-mut">${a}</text><text x="${TX}" y="${y + 61}" font-size="11.5" class="t-mut">${b || ''}</text>`;
+  const box = (y, h) => `<rect x="${BX}" y="${y}" width="${BW}" height="${h}" rx="12" class="box"/>`;
+  const down = y => `<path d="M${BX + BW / 2} ${y + 3}v7" class="wire-on"/><path d="M${BX + BW / 2 - 4.5} ${y + 8}l4.5 6 4.5-6" class="wire-on" stroke-linejoin="round"/>`;
+  const pill = (x, y, w, t, on) => `<rect x="${x}" y="${y}" width="${w}" height="24" rx="12" ${on ? 'class="fillc"' : 'class="slot"'}/><text x="${x + w / 2}" y="${y + 16.5}" font-size="12" font-weight="${on ? 700 : 600}" text-anchor="middle" ${on ? `fill="${dark}"` : 'class="t-2"'}>${t}</text>`;
+  const tick = (x, y) => `<path d="M${x} ${y}l3.5 3.5 6.5-8" fill="none" stroke="var(--ours)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const cross = (x, y) => `<path d="M${x} ${y - 5}l8 8m0-8l-8 8" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/>`;
+  const CMD = ['“export to PDF”', '“could you export this to PDF for me”', '“get me a copy of this”'];
+  const Y1 = 4, H1 = 76, Y2 = Y1 + H1 + 18, H2 = 90, Y3 = Y2 + H2 + 18, H3 = 90, Y4 = Y3 + H3 + 18, H4 = 168;
+  let s = '';
+  // 1: pick an action
+  s += step(1, Y1, 'Pick an action on a screen', 'each capture of my Mac lists every', 'action Kinglet could take there') + box(Y1, H1);
+  s += pill(PX, Y1 + 14, 108, 'Export to PDF', 1) + pill(PX + 116, Y1 + 14, 78, 'New note') + pill(PX + 202, Y1 + 14, 58, 'Undo') + pill(PX + 268, Y1 + 14, 84, 'Open file') + pill(PX + 360, Y1 + 14, 52, 'Copy');
+  s += `<text x="${PX}" y="${Y1 + 60}" font-size="12" class="t-mut">and a few hundred more. Every action gets a turn.</text>` + down(Y1 + H1);
+  // 2: the teacher writes commands
+  s += step(2, Y2, 'Write commands for it', 'a larger teacher model writes several,', 'some direct and some casual') + box(Y2, H2);
+  CMD.forEach((c, i) => { s += `<text x="${PX}" y="${Y2 + 27 + i * 23}" font-size="14" font-weight="500" class="t-ink">${c}</text><text x="${RX}" y="${Y2 + 27 + i * 23}" font-size="11.5" text-anchor="end" class="t-mut">${i ? 'casual' : 'names the item'}</text>`; });
+  s += down(Y2 + H2);
+  // 3: the blind check
+  s += step(3, Y3, 'Check each command', 'a checker sees the screen and the', 'command, not the answer, and picks') + box(Y3, H3);
+  CMD.forEach((c, i) => {
+    const y = Y3 + 27 + i * 23, bad = i === 2;
+    s += `<text x="${PX}" y="${y}" font-size="14" font-weight="500" class="${bad ? 't-mut' : 't-ink'}" ${bad ? 'text-decoration="line-through" opacity=".7"' : ''}>${c}</text>`;
+    s += bad ? cross(RX - 196, y - 4) + `<text x="${RX}" y="${y}" font-size="12" text-anchor="end" class="t-mut">picks Make a copy, so it’s dropped</text>`
+      : tick(RX - 132, y - 4) + `<text x="${RX}" y="${y}" font-size="12" font-weight="600" text-anchor="end" class="t-2">picks Export to PDF</text>`;
+  });
+  s += down(Y3 + H3);
+  // 4: cut at every word
+  s += step(4, Y4, 'Cut at every word', 'each cut is one training example,', 'labelled “not yet” or with the action') + box(Y4, H4);
+  const W = ['could', 'you', 'export', 'this', 'to', 'PDF', 'for', 'me'];
+  W.forEach((w, i) => {
+    const y = Y4 + 12 + i * 18.4, act = i >= 5;
+    s += `<text x="${PX}" y="${y + 13}" font-size="13" font-weight="500"><tspan class="t-ink">${W.slice(0, i + 1).join(' ')}</tspan><tspan class="t-mut" opacity=".32"> ${W.slice(i + 1).join(' ')}</tspan></text>`;
+    s += act ? `<rect x="${RX - 100}" y="${y}" width="100" height="16.5" rx="8.25" class="fillc"/><text x="${RX - 50}" y="${y + 12}" font-size="11" font-weight="700" text-anchor="middle" fill="${dark}">Export to PDF</text>`
+      : `<rect x="${RX - 100}" y="${y}" width="100" height="16.5" rx="8.25" fill="none" stroke="var(--hair)" stroke-width="1.2"/><text x="${RX - 50}" y="${y + 12}" font-size="11" font-weight="600" text-anchor="middle" class="t-2">not yet</text>`;
+  });
   svg.innerHTML = s;
 })();
 const setTheme = n => { document.body.classList.toggle('cream', n === 'cream'); document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === n)); for (const k in FIGS) if (STATIC) FIGS[k].seek(FIGS[k]._t ?? 0); };
