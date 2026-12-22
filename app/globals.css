@@ -50,8 +50,10 @@
   --sidebar-ring: #171717;
 }
 
-/* Dark Mode */
+/* Dark Mode: the `dark` class is set on <html> from the reader's system setting (see app/layout.tsx). */
+:root { color-scheme: light; }
 .dark {
+  color-scheme: dark;
   --background: #0A0A0A;
   --foreground: #FAFAFA;
   --muted: #1A1A1A;

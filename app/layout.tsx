@@ -51,13 +51,22 @@ export const metadata: Metadata = {
   },
 };
 
+/* Follow the reader's system setting: set the `dark` class before first paint, and keep it in step if the setting changes. */
+const themeScript = `(function(){var m=window.matchMedia('(prefers-color-scheme: dark)'),r=document.documentElement;function s(){r.classList.toggle('dark',m.matches)}s();m.addEventListener?m.addEventListener('change',s):m.addListener(s)})()`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${newsreader.variable}`}>
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${newsreader.variable}`} suppressHydrationWarning>
+      <head>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0A" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="font-sans antialiased">
         {children}
         <Analytics />

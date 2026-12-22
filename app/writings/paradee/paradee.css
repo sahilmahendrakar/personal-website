@@ -375,3 +375,33 @@
 .pd-langs .pd-track-fill { background: var(--pd-accent); }
 .pd .post-body .pd-langs + p { margin-top: 1.6em; }
 .pd-table-scores td { white-space: nowrap; }
+
+/* Dark mode (the site sets .dark on <html> from the reader's system setting) */
+.dark .pd {
+  --pd-panel: #111318;
+  --pd-band: #181b21;
+  --pd-line: #2a2f38;
+  --pd-ink: #e8ecf2;
+  --pd-muted: #98a2b3;
+  --pd-blue: #6f9cc9;
+  --pd-blue-soft: #16222f;
+  --pd-amber: #d4914a;
+  --pd-amber-soft: #2a1f14;
+  --pd-track-a: #2c3a4a;
+  --pd-track-b: #3a4c60;
+}
+.dark .pd-box { fill: #111318; stroke: #8792a3; }
+.dark .pd-box-teacher { fill: #1a1d23; }
+.dark .pd-box-text { fill: var(--pd-blue-soft); stroke: var(--pd-blue); }
+.dark .pd-box-dec { fill: var(--pd-amber-soft); stroke: var(--pd-amber); }
+.dark .pd-box-t { fill: #e8ecf2; }
+.dark .pd-box-s, .dark .pd-box-h { fill: #98a2b3; }
+.dark .pd-wire { stroke: #8792a3; }
+.dark .pd-wire-text { stroke: var(--pd-blue); }
+.dark .pd-wire-dec { stroke: var(--pd-amber); }
+.dark .pd-figure marker path { fill: #8792a3; }
+.dark .pd-arrow { color: #4a515c; }
+.dark .pd-node.pd-on-in { color: #0a0a0a; }
+.dark .pd-stage { box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.6); }
+.dark .pd-langs { --pd-accent: #6fa0ec; }
+.dark .pd-langs .pd-playbtn { color: #0a0a0a; }

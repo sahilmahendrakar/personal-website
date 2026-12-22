@@ -22,6 +22,16 @@
   --eb-card: #111318;
 }
 .dark .eb .ebs { --eb-pale: #3d4a5e; }
+/* Pieces with fixed light colours, recoloured for dark mode */
+.dark .eb-dot, .dark .eb-mark { stroke: var(--eb-card); }
+.dark .eb-pub .eb-dot { fill: var(--eb-card); }
+.dark .eb-tip, .dark .eb-legend button { background: var(--eb-card); }
+.dark .eb-tip { box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.6); }
+.dark .eb-stem { stroke: #4a515c; }
+.dark .eb-faint { fill: #6b7280 !important; }
+.dark .eb-wave { fill: #98a2b3; }
+.dark .eb-wave.eb-off { fill: #2a2f38; }
+.dark .eb-chip { fill: #1c2027; }
 
 /* Spacing next to the site's post typography */
 .eb .post-body :is(.eb-figure, .eb-facts, .pd-table-wrap) + :is(p, h2, ul, ol),
