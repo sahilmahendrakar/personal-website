@@ -275,11 +275,6 @@ export default function KingletPost() {
             ratio="760 / 392"
             title="The action model’s accuracy at picking the right candidate over 276 training steps: 81% to 93% on held-out training commands, and 82% to 90% on the test set"
           />
-          <p>
-            It had one clear weak spot. When nothing on the screen was the right answer, like a request that should be
-            handed off, it was right only 64% of the time. So I generated more data with hard cases like these written on
-            purpose. On those steps it went from 64% to 79%.
-          </p>
 
           <h3>Teaching it to wait</h3>
           <p>
