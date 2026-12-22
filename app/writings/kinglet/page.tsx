@@ -137,9 +137,8 @@ export default function KingletPost() {
             </li>
           </ul>
           <p>
-            Here’s an example: Suppose I’m in Obsidian and I say “could you export this to PDF for me”. For the first five words
-            the right answer is “not yet”, since there isn’t enough to act on. At “PDF” there’s only one thing on the screen
-            I could mean, so the right answer becomes Export to PDF, even though I’m still talking.
+            For example, suppose I’m in Obsidian and I ask, “could you export this to PDF for me”. Until I say “PDF”, the
+            right answer is “not yet”. At “PDF”, it becomes the Export to PDF action, even though I’m still talking.
           </p>
           <p>
             So the model has two things to get right at every word. It has to determine if it has heard enough to act, and
