@@ -239,7 +239,7 @@ export default function KingletPost() {
             intended answer, and has to pick the action itself. A row is kept only if the checkers pick the intended action.
             This check allows us to throw out data that is too hard and would otherwise just add noise.
           </p>
-          <p>I generated three rounds of data: 4,046 commands, then 4,952, then 9,910.</p>
+          <p>Using this method, I created a synthetic dataset of about 19,000 commands and actions.</p>
 
           <h2 id="one-step">Training Kinglet for one-step commands</h2>
           <p>
