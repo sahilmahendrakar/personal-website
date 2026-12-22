@@ -424,7 +424,7 @@ export default function KingletPost() {
               action, copied from the frontier model’s reasoning on the same step. It finished 16 of the 58 tasks instead
               of 27, got stuck on more than half of the test tasks, and each step took about 20 times longer. In round 4, I
               collected 162 more runs where the frontier model corrects Kinglet step by step, this time starting from the
-              round 2 model. The loss on held-out tasks never got lower than round 2’s, so round 2 stayed.
+              round 2 model. The loss on held-out tasks never got lower than round 2’s so we didn’t pursue it further.
             </li>
           </ul>
 
