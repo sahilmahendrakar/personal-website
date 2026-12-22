@@ -384,7 +384,7 @@ export default function KingletPost() {
           </p>
           <p>
             So Kinglet gets within seven commands of a large cloud model, and on about half of the steps it has already
-            acted correctly by the time I stop talking. Under the same end-to-end scoring, the first test set comes out at
+            acted correctly by the time someone stops talking. Under the same end-to-end scoring, the first test set comes out at
             263 of 310 (85%).
           </p>
           <p>
