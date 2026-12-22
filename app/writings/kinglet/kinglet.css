@@ -5,3 +5,5 @@
 .kg .kg-table th[scope='row'] { white-space: nowrap; padding-right: 1rem; vertical-align: top; }
 .kg .kg-table td { vertical-align: top; }
 @media (max-width: 640px) { .kg .kg-table th[scope='row'] { white-space: normal; } }
+/* The figure pages are light-scheme documents with dark art. Matching the frame's scheme stops dark mode from painting a white edge around them. */
+.kg .od-fig iframe { color-scheme: light; }
