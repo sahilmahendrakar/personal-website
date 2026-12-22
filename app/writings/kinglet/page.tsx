@@ -35,8 +35,8 @@ const TOC = [
   { id: 'off-the-shelf', label: 'Starting from off-the-shelf models' },
   { id: 'data', label: 'Generating synthetic training data with a teacher model' },
   { id: 'one-step', label: 'Training Kinglet for one-step commands' },
+  { id: 'results', label: 'Results on one-step commands' },
   { id: 'multi-step', label: 'Training Kinglet for multi-step tasks' },
-  { id: 'results', label: 'Results' },
   { id: 'what-didnt-work', label: 'What didn’t work' },
   { id: 'next-steps', label: 'Next steps' },
   { id: 'links', label: 'Links' },
@@ -104,18 +104,26 @@ export default function KingletPost() {
             clicking, typing, etc., while the user is still talking.
           </p>
           <p>
-            OpenDive uses two custom post-trained models that run locally. The first is Earlybird, a 29M parameter
-            speech-to-text model for audio transcription. I wrote more about Earlybird{' '}
-            <Link href="/writings/earlybird">here</Link>. The second model is Kinglet, a 2B parameter computer-use model
-            that acts word by word. After every word, Kinglet looks at what has been said so far and what’s on the screen,
-            and decides whether it’s time to act and what to do.
+            To act while the user is talking, a model has to make two decisions after every word. First, has it heard enough
+            to act? Second, which of the few hundred actions on the screen is the right one? I tested nine off-the-shelf
+            models. They often picked the right action, but none of them were good at acting while I was still talking.
+          </p>
+          <p>
+            I post-trained my own model to fix this. Kinglet is a 2B parameter computer-use model that runs locally and acts
+            word by word. It works alongside Earlybird, the 29M parameter speech-to-text model I wrote about{' '}
+            <Link href="/writings/earlybird">here</Link>.
           </p>
           <Fig
             src="/writings/opendive/fig/pipeline.html?only=pipeline"
             ratio="760 / 410"
             title="How the parts of OpenDive fit together"
           />
-          <p>In this post, I will go over how Kinglet was trained.</p>
+          <p>
+            On a blind test set of one-step commands, Kinglet gets 87% right. The same system with the off-the-shelf base
+            model gets 70%, and a frontier model that waits for the user to finish gets 89%. Kinglet also acts before a pause
+            on about half of the steps. Multi-step tasks are harder, and Kinglet is still well behind a frontier model there.
+          </p>
+          <p>In this post, I will go over how Kinglet was trained, including what didn’t work.</p>
 
           <h2 id="requirements">Requirements: What Kinglet has to do</h2>
           <p>
@@ -302,6 +310,36 @@ export default function KingletPost() {
             steps followed by another step, like “open Spotify and ...”, it went from 4 of 53 to 37 of 53.
           </p>
 
+          <h2 id="results">Results on one-step commands</h2>
+          <p>
+            I tested Kinglet on a blind test set that I froze before scoring anything on it. It has 356 commands on 12 new
+            screens, including four apps that never appear in training. Each command is scored end to end, with the whole
+            system running as it does in the app.
+          </p>
+          <Fig
+            src={`${FIGS}?only=frontier`}
+            ratio="760 / 466"
+            title="Accuracy against earliness on the blind test set of 356 commands: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a frontier model that waits"
+          />
+          <p>
+            Kinglet has a setting for how eagerly it acts, so it shows up as three points. The app uses the most eager
+            one.
+          </p>
+          <p>
+            On one-step commands, Kinglet has accuracy comparable to a frontier model, though it acts much quicker.
+          </p>
+          <p>
+            I also used my first test set to see how much each stage of training helped. There, Kinglet went from 9% of
+            commands right off the shelf to 83%, after a final retrain of both models on the full dataset. The first test set
+            uses the same screens as the training data, so the blind set is the better measure of how Kinglet does in
+            practice.
+          </p>
+          <Fig
+            src={`${FIGS}?only=climb`}
+            ratio="760 / 388"
+            title="Whole commands right on the first test set at each stage, from 9% off the shelf to 83%"
+          />
+
           <h2 id="multi-step">Training Kinglet for multi-step tasks</h2>
           <p>
             So far Kinglet maps one spoken step to one action. But many requests require actions chained together. For
@@ -355,36 +393,10 @@ export default function KingletPost() {
             takes about 1.5 s on my M4 Pro MacBook, against about 265 ms for a one-step command, since the model reads about
             100 options instead of 16.
           </p>
-
-          <h2 id="results">Results</h2>
           <p>
-            On my first test set, Kinglet went from 9% of one-step commands right off the shelf to 83%, after a final
-            retrain of both models on the full dataset.
+            On multi-step tasks, Kinglet is still well behind the frontier model. Here are one-step and multi-step tasks side
+            by side:
           </p>
-          <Fig
-            src={`${FIGS}?only=climb`}
-            ratio="760 / 388"
-            title="Whole commands right on the first test set at each stage, from 9% off the shelf to 83%"
-          />
-          <p>
-            The first test set uses the same screens as the training data, though. So I built a second, blind test set and
-            froze it before scoring anything on it. It has 12 new screens, four apps that appear nowhere in training, and 356
-            commands. This one is scored end to end, with the whole system running the way it does in the app.
-          </p>
-          <p>Here’s how Kinglet compares on the blind set:</p>
-          <Fig
-            src={`${FIGS}?only=frontier`}
-            ratio="760 / 466"
-            title="Accuracy against earliness on the blind test set of 356 commands: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a frontier model that waits"
-          />
-          <p>
-            Kinglet has a setting for how eagerly it acts, so it shows up as three points. The app uses the most eager
-            one.
-          </p>
-          <p>
-            On one-step commands, Kinglet has accuracy comparable to a frontier model, though it acts much quicker.
-          </p>
-          <p>On multi-step tasks, Kinglet is still well behind the frontier model. Here are the two side by side:</p>
           <Fig
             src={`${FIGS}?only=compare`}
             ratio="760 / 297"
