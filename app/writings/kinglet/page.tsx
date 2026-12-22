@@ -419,6 +419,11 @@ export default function KingletPost() {
           <h2 id="next-steps">Next steps</h2>
           <ul>
             <li>
+              <strong>Better performance on multi-step tasks.</strong> Right now Kinglet completes about half of the simple
+              multi-step tasks I tested, and harder ones still need to be handed off to a bigger model. I want to keep
+              improving this so that more tasks can run fully on the laptop.
+            </li>
+            <li>
               <strong>Fewer false “done” answers.</strong> Kinglet often says a multi-step task is done when it isn’t. This
               is its most common failure on these tasks, and further training should help Kinglet persist on multi-step
               tasks.
