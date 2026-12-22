@@ -312,13 +312,16 @@ export default function KingletPost() {
             example, a command like “play the Dwarkesh podcast” takes a search, a click, and a press on Play.
           </p>
           <p>
-            To handle these I ran the same 1.9B action decision model in a loop. It takes an action, reads the screen again,
-            and picks the next action given the goal and what it has done so far. It keeps going until it’s done or stuck.
+            I tried a variety of techniques to improve Kinglet at multi-step tasks. First, I updated the harness so that
+            the model can run in a loop. It takes an action, reads the screen again, and picks the next action given the
+            goal and what it has done so far. It keeps going until it’s done or stuck.
           </p>
           <p>
-            For training data, I had a frontier model work through 1,269 practice tasks on rented Macs in the cloud, using
-            OpenDive’s own actions, and trained Kinglet on those runs. Three apps were held out for testing. I ran four
-            rounds of training and scored each one on the same 58 simple held-out tasks:
+            I also tried further post-training Kinglet specifically for multi-step tasks. For training data, I had a
+            frontier model work through 1,269 practice tasks on rented Macs in the cloud, using OpenDive’s own actions,
+            and trained Kinglet on those runs. I also tried training Kinglet to write out a short thought before each
+            step, though this didn’t improve performance and instead slowed it down. I ran four rounds of training and
+            scored each one on the same 58 simple held-out tasks:
           </p>
           <div className="pd-table-wrap">
             <table className="pd-table pd-table-text kg-table">
