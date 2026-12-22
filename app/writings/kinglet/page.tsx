@@ -210,7 +210,7 @@ export default function KingletPost() {
             Before training anything, I measured nine open models on this test to see how far I could get off the shelf.
             They could often find the right item, but none of them knew when to wait.
           </p>
-          <Fig src={`${FIGS}?only=shelf`} ratio="760 / 472" title="Nine open models on the test set, before any training" />
+          <Fig src={`${FIGS}?only=shelf`} ratio="760 / 451" title="Nine open models on the test set, before any training" />
           <p>
             The one I ended up building on is Liquid’s d1-2B. At the last word of a step it picked the right action 64% of
             the time. But it also acted on 51% of the words where it should have waited, so it got only 9% of whole commands
