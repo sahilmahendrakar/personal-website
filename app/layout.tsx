@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: 'Sahil Mahendrakar',
     images: [
       {
-        url: 'https://sahilmahendrakar.com/images/thumbnail.png',
+        url: 'https://sahilmahendrakar.com/images/og.png',
         width: 1200,
         height: 630,
         alt: 'Sahil Mahendrakar',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Sahil Mahendrakar',
     description: 'Building in AI infra, post-training, and custom models.',
-    images: ['https://sahilmahendrakar.com/images/thumbnail.png'],
+    images: ['https://sahilmahendrakar.com/images/og.png'],
   },
   robots: {
     index: true,

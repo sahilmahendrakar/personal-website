@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: BlogPostProps): Promise<Metad
     // Reuse Substack's cover art as the social preview for the mirrored page.
     // Declaring `openGraph` here replaces the layout's entirely, so posts
     // without cover art fall back to the site-wide image explicitly.
-    const images = [post.coverImage ?? 'https://sahilmahendrakar.com/images/thumbnail.png'];
+    const images = [post.coverImage ?? 'https://sahilmahendrakar.com/images/og.png'];
     return {
       title: post.title,
       description,
