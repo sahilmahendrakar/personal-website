@@ -63,16 +63,6 @@ const ROUNDS: [string, string, string][] = [
   ['4', '162 more correction runs on top of round 2', 'No gain over round 2'],
 ];
 
-const BLIND: [string, string, string][] = [
-  ['Kinglet', '309 (87%)', 'On 52% of steps'],
-  ['Off-the-shelf d1-2B behind the same gate', '250 (70%)', 'On 26% of steps'],
-  [
-    'A large cloud model that waits for me to finish',
-    '316 (89%)',
-    'Never. It starts after the pause and then takes a median of 0.9 s to answer',
-  ],
-];
-
 export default function KingletPost() {
   return (
     <main className="pd eb od kg min-h-screen">
@@ -287,7 +277,7 @@ export default function KingletPost() {
           <h3>Teaching it to wait</h3>
           <p>
             At this point Kinglet was accurate but late. In this first version the small model decided on its own when to
-            act, and to keep it from acting too early it had to be very cautious. It acted before the pause on only 9% of
+            act, and to keep it from acting too early it had to be very cautious. It acted before a pause on only 9% of
             steps. Loosening it didn’t help, since acting early on 40% of steps meant a wrong action on about 20% of all
             steps. The rest of the time the system waited for a pause, or for a word like “and”, before asking the action
             model.
@@ -376,40 +366,20 @@ export default function KingletPost() {
             commands. This one is scored end to end, with the whole system running the way it does in the app.
           </p>
           <p>Here’s how Kinglet compares on the blind set:</p>
-          <div className="pd-table-wrap">
-            <table className="pd-table pd-table-text kg-table">
-              <thead>
-                <tr>
-                  <th scope="col" />
-                  <th scope="col">Commands right (of 356)</th>
-                  <th scope="col">Acts before the pause</th>
-                </tr>
-              </thead>
-              <tbody>
-                {BLIND.map(([name, right, early], i) => (
-                  <tr key={name}>
-                    <th scope="row" className={i ? '' : 'pd-table-us'}>{name}</th>
-                    <td className={i ? '' : 'pd-table-us'}>{right}</td>
-                    <td className={i ? '' : 'pd-table-us'}>{early}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Fig
+            src={`${FIGS}?only=frontier`}
+            ratio="760 / 466"
+            title="Accuracy against earliness on the blind test set of 356 commands: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a large cloud model that waits"
+          />
+          <p>
+            Kinglet has a setting for how eagerly it acts, so it shows up as three points. The app uses the most eager
+            one.
+          </p>
           <p>
             So Kinglet gets within seven commands of a large cloud model, and on about half of the steps it has already
             acted correctly by the time I stop talking. Under the same end-to-end scoring, the first test set comes out at
             263 of 310 (85%).
           </p>
-          <p>
-            Kinglet also has a setting for how eagerly it acts, and the app uses the most eager one. Here’s the same
-            comparison as a graph, with Kinglet and the off-the-shelf model at all three settings:
-          </p>
-          <Fig
-            src={`${FIGS}?only=frontier`}
-            ratio="760 / 466"
-            title="Accuracy against earliness on the blind test set: Kinglet at three settings, off-the-shelf d1-2B behind the same gate, and a large cloud model that waits"
-          />
           <p>
             Of Kinglet’s 47 misses on the blind set, 30 are a wrong answer at the end of a step and 9 are a wrong action
             taken early. The gate is rarely the cause. The right action is in its shortlist on 344 of 348 steps, so most of
